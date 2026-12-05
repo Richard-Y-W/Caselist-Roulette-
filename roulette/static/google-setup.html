@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Google setup — Caselist Roulette</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <article class="setup-guide panel">
+      <div class="eyebrow">ONE-TIME TEAM SETUP</div>
+      <h1>Connect Google Drive<span>.</span></h1>
+      <p>
+        Google requires an OAuth app registration before a local app can create
+        native Google Docs. This app uses a Desktop client and access limited to
+        files it creates or that are explicitly opened with it. No service
+        account, Google password, AI key, or paid hosting is needed.
+      </p>
+      <ol>
+        <li>
+          Open
+          <a
+            href="https://console.cloud.google.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Google Cloud Console</a
+          >. Create a project for the team, such as
+          <strong>Caselist Roulette</strong>. Keep a coach or long-term
+          maintainer involved.
+        </li>
+        <li>
+          Enable the <strong>Google Drive API</strong> in the project’s API
+          Library. Native Docs are created by importing Word content through
+          Drive; the Google Docs API is not required.
+        </li>
+        <li>
+          Configure Google Auth Platform / OAuth consent. Set an app name and
+          support contact. For a school Workspace project, use Internal if
+          available and all teammates are in that organization. Otherwise use
+          External and add teammate Google accounts as test users while testing.
+        </li>
+        <li>
+          Request only this scope:
+          <code>https://www.googleapis.com/auth/drive.file</code>. This app does
+          not need full Drive access.
+        </li>
+        <li>
+          Create an OAuth client with application type
+          <strong>Desktop app</strong>. Download its JSON. Do not use a Web
+          application client, API key, or service account JSON. The app uses a
+          loopback redirect on an available local port with PKCE.
+        </li>
+        <li>
+          Return to Caselist Roulette → Connections. Upload the JSON under
+          Google Drive, then click <strong>Connect Google Drive</strong>. Sign
+          in using your own team/school Google account and grant the requested
+          permission.
+        </li>
+        <li>
+          Collect evidence in a packet, describe what GPT should write, and
+          click <strong>Create Google Docs</strong>. The app creates a
+          <strong>Caselist Roulette — Team Research</strong> folder and two
+          native Google Docs. Open the folder link to share it with teammates
+          using Drive’s sharing controls.
+        </li>
+      </ol>
+      <h2>What teammates need</h2>
+      <p>
+        The same Desktop client configuration can be distributed to your
+        teammates through a private team channel; each teammate authorizes their
+        own Google account. User tokens are never shared. Keep downloaded
+        configuration files out of public commits. The app remembers its client
+        configuration locally and saves user tokens in the OS credential store
+        when available; otherwise sign-in lasts only for that app session.
+      </p>
+      <h2>School accounts and testing mode</h2>
+      <p>
+        A school administrator may need to allow the app. External OAuth apps
+        left in Testing can require frequent reauthorization (Google generally
+        expires refresh tokens after seven days for this scope). For long-term
+        use, follow Google’s publishing requirements for your organization. Do
+        not work around a school’s account restrictions.
+      </p>
+      <h2>Working with ChatGPT</h2>
+      <p>
+        After creating the Docs, copy the app’s handoff message into ChatGPT.
+        Connect Google Drive there if your account supports it, or attach the
+        downloaded packet and prompt documents. A Drive connection does not make
+        ChatGPT automatically execute document instructions, and reading access
+        does not guarantee it can write a new Google Doc. The user explicitly
+        asks ChatGPT to draft the blocks.
+      </p>
+      <h2>Troubleshooting</h2>
+      <ul>
+        <li>
+          <strong>redirect_uri_mismatch:</strong> confirm the OAuth client is a
+          Desktop app.
+        </li>
+        <li>
+          <strong>access_denied / app blocked:</strong> check test users,
+          consent settings, and school administrator policy.
+        </li>
+        <li>
+          <strong>HTTP 403:</strong> enable Drive API, check the grant and Drive
+          access, then reconnect.
+        </li>
+        <li>
+          <strong>Sign-in expired:</strong> reconnect. The documents already
+          created remain in Drive.
+        </li>
+        <li>
+          <strong>Popup blocked:</strong> allow the app’s sign-in popup and
+          retry.
+        </li>
+        <li>
+          <strong>Need an existing team folder?</strong> Create the app folder,
+          then use Drive to share or move it where your account permits. The app
+          does not browse all folders on your Drive.
+        </li>
+      </ul>
+      <p>
+        <a
+          href="https://developers.google.com/identity/protocols/oauth2/native-app"
+          >Google’s Desktop OAuth documentation</a
+        >
+        ·
+        <a
+          href="https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+          >Drive permissions</a
+        >
+        ·
+        <a
+          href="https://developers.google.com/workspace/drive/api/guides/manage-uploads"
+          >Upload and conversion</a
+        >
+      </p>
+      <p><a href="/#settings">← Return to Connections</a></p>
+    </article>
+  </body>
+</html>

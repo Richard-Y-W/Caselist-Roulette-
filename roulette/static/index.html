@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="roulette-token" content="__TOKEN__" />
+    <title>Caselist Roulette — Team research desk</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/extra.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#search"
+        ><span class="brand-icon">↗</span
+        ><span>CASELIST<br /><b>ROULETTE</b></span></a
+      >
+      <div class="team-label">YOUR TEAM’S RESEARCH DESK</div>
+      <nav aria-label="Main navigation">
+        <a href="#search" data-page="search"
+          ><span>⌕</span> Find evidence <kbd>/</kbd></a
+        ><a href="#packet" data-page="packet"
+          ><span>▥</span> Research packet <b id="nav-count">0</b></a
+        ><a href="#import" data-page="import"><span>↥</span> Upload a case</a
+        ><a href="#library" data-page="library"><span>▤</span> Team library</a
+        ><a href="#settings" data-page="settings"><span>⚙</span> Connections</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="live-dot"></span> RUNNING ON YOUR DEVICE
+        <p>Find sources. Collect passages.<br />Hand off to ChatGPT.</p>
+        <a
+          href="https://opencaselist.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          >OpenCaselist ↗</a
+        >
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <span
+          >POLICY DEBATE <span class="slash">/</span> RESEARCH WORKSPACE</span
+        ><button class="connection-pill" id="connection-status">
+          ○ Connect OpenCaselist
+        </button>
+      </header>
+      <div class="content">
+        <section id="page-search" class="page">
+          <div class="eyebrow">FROM THEIR ARGUMENT TO YOUR NEXT ANSWER</div>
+          <h1>Find the evidence.<br /><span>Give GPT the brief.</span></h1>
+          <p class="intro">
+            Collect relevant source passages and create Google Docs that give
+            ChatGPT the material and instructions to draft your blocks.
+          </p>
+          <form id="search-form" class="search-panel">
+            <div class="search-row">
+              <span class="search-symbol">⌕</span
+              ><input
+                id="search-query"
+                aria-label="Evidence search"
+                placeholder="Try “export controls” or politics uniqueness"
+                required
+                maxlength="300"
+              /><button class="primary" type="submit">Find evidence ↗</button>
+            </div>
+            <div class="search-options">
+              <label
+                >Search in
+                <select id="search-source">
+                  <option value="remote">OpenCaselist</option>
+                  <option value="local">Team library on this device</option>
+                </select></label
+              ><label id="shard-label"
+                >Collection
+                <input
+                  id="search-shard"
+                  list="shard-options"
+                  value="hspolicy26"
+                  maxlength="60"
+                  aria-label="Caselist collection" /><datalist
+                  id="shard-options"
+                >
+                  <option value="hspolicy26"></option>
+                  <option value="ndtceda26"></option>
+                  <option value="openev-2026"></option>
+                  <option value="hspolicy25"></option>
+                  <option value="openev-2025"></option></datalist></label
+              ><span class="quiet">Quotes find exact phrases</span>
+            </div>
+          </form>
+          <div class="search-hint">
+            Matches are documents, not verified answers. Import a result to
+            collect relevant passages with nearby context.
+          </div>
+          <div id="search-results"></div>
+          <div id="search-welcome">
+            <div class="section-title">
+              <h2>One simple handoff</h2>
+              <span>SEARCH → COLLECT → GOOGLE DOCS → CHATGPT</span>
+            </div>
+            <div class="feature-grid">
+              <button class="feature" data-go="import">
+                <span class="feature-icon">01 / THE MATCHUP</span>
+                <h3>Start with their case</h3>
+                <p>
+                  Upload a speech doc, find research keywords, and describe the
+                  blocks you need.
+                </p>
+                <span class="feature-link">Upload a document ↗</span>
+              </button>
+              <button class="feature" data-go="library">
+                <span class="feature-icon">02 / THE MATERIAL</span>
+                <h3>Splice useful passages</h3>
+                <p>
+                  Review complete source sections. Keep relevant paragraphs,
+                  citations, and provenance.
+                </p>
+                <span class="feature-link">Browse your library ↗</span>
+              </button>
+              <button class="feature" data-go="packet">
+                <span class="feature-icon">03 / THE HANDOFF</span>
+                <h3>Let GPT write the blocks</h3>
+                <p>
+                  Create a research Doc and a companion prompt Doc. Ask ChatGPT
+                  to use both.
+                </p>
+                <span class="feature-link">Prepare your packet ↗</span>
+              </button>
+            </div>
+            <div class="stats-strip">
+              <span
+                ><strong id="stat-documents">0</strong> source documents</span
+              ><span><strong id="stat-cards">0</strong> source sections</span
+              ><span><strong id="stat-blocks">0</strong> saved packets</span
+              ><span class="stats-note"
+                >No AI subscription required by this app.</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section id="page-library" class="page" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">THE TEAM’S RESEARCH, WITHIN REACH</div>
+              <h1>Evidence library<span>.</span></h1>
+              <p class="intro">
+                Search imported documents, review the original wording, and
+                collect passages.
+              </p>
+            </div>
+            <button data-go="import" class="primary">+ Import files</button>
+          </div>
+          <form id="library-form" class="toolbar">
+            <input
+              id="library-query"
+              placeholder="Search source text or citations"
+              aria-label="Search library"
+            /><input
+              id="library-tag"
+              placeholder="Filter by tag"
+              aria-label="Tag filter"
+            /><select id="library-document" aria-label="Source document">
+              <option value="">All documents</option></select
+            ><button class="primary">Search</button
+            ><button id="library-reset" type="button">Reset</button>
+          </form>
+          <div class="result-heading">
+            <span id="library-count"></span
+            ><span class="quiet"
+              >Section boundaries and citations are inferred. Check the
+              source.</span
+            >
+          </div>
+          <div id="library-results"></div>
+          <div class="pagination">
+            <button id="library-prev">← Previous</button
+            ><span id="library-pagination"></span
+            ><button id="library-next">Next →</button>
+          </div>
+        </section>
+
+        <section id="page-import" class="page" hidden>
+          <div class="eyebrow">WHAT ARE THEY RUNNING?</div>
+          <h1>Drop in their case<span>.</span></h1>
+          <p class="intro">
+            Find starting keywords or include the opponent’s source material in
+            your research packet. Nothing is sent to an AI service here.
+          </p>
+          <label class="dropzone" id="dropzone"
+            ><span class="upload-icon">↥</span
+            ><strong>Drop documents here, or choose files</strong
+            ><span>DOCX, PDF, TXT, MD · up to 25 MB each</span
+            ><input
+              type="file"
+              id="file-input"
+              multiple
+              accept=".docx,.pdf,.txt,.md"
+            /><span class="quiet"
+              >No automatic highlighting or recutting.</span
+            ></label
+          >
+          <div id="import-progress" aria-live="polite"></div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="section-title">
+                <h2>Team folder</h2>
+                <button id="scan-folder">Refresh library ↻</button>
+              </div>
+              <p id="folder-summary" class="quiet"></p>
+              <p>
+                Index a local Drive-synced folder. Identical files are skipped.
+                Your search index stays on this device.
+              </p>
+              <div id="scan-progress" aria-live="polite"></div>
+            </div>
+            <div class="panel">
+              <h2>Research from a case</h2>
+              <p>
+                Suggested searches use headings and frequent terms. Choose and
+                edit a query to look for answers.
+              </p>
+              <label>Source document<select id="case-document"></select></label>
+              <div class="button-row">
+                <button id="case-queries">Suggest searches</button
+                ><button id="include-case">Include as opponent material</button>
+              </div>
+              <div id="case-results"></div>
+            </div>
+          </div>
+          <div class="section-title">
+            <h2>Source documents</h2>
+            <span id="document-count"></span>
+          </div>
+          <div id="document-list"></div>
+        </section>
+
+        <section id="page-packet" class="page" hidden>
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">THE MATERIAL + THE INSTRUCTIONS</div>
+              <h1>Your research packet<span>.</span></h1>
+              <p class="intro">
+                Give ChatGPT the evidence and a clear brief for the blocks you
+                want.
+              </p>
+            </div>
+            <button id="new-block">+ New packet</button>
+          </div>
+          <div class="builder-layout">
+            <aside class="saved-blocks">
+              <h3>Saved packets</h3>
+              <div id="saved-blocks"></div>
+            </aside>
+            <div class="block-editor panel">
+              <label
+                >Clearly named research job<input
+                  id="block-title"
+                  value="Untitled research packet"
+                  maxlength="300"
+                  placeholder="e.g. Westlake AB — Answers to semiconductor aff" /></label
+              ><label
+                >What are they running, and what should GPT write?<textarea
+                  id="block-target"
+                  rows="5"
+                  maxlength="12000"
+                  placeholder="Opponent: …&#10;Our side and strategy: …&#10;Blocks needed: …&#10;Speech, length, and format: …"
+                ></textarea>
+              </label>
+              <div class="block-tools">
+                <button id="add-heading">+ Section heading</button
+                ><button id="add-analysis">+ Team note</button>
+              </div>
+              <div id="block-items"></div>
+              <div class="notice">
+                Creates two documents: a readable Research Packet and “Funny
+                Funny Prompt Backend — Not for Humans.” The second is a visible
+                drafting brief for ChatGPT. You must ask ChatGPT to read the
+                documents; saving them does not trigger an AI automatically.
+              </div>
+              <div class="export-bar">
+                <span id="save-status" class="quiet">Draft on this device</span
+                ><button id="save-block">Save draft</button
+                ><button id="export-block">Download files ↓</button
+                ><button id="publish-block">Save to synced folder</button
+                ><button id="google-publish" class="primary">
+                  Create Google Docs ↗
+                </button>
+              </div>
+              <div id="publish-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-settings" class="page" hidden>
+          <div class="eyebrow">SET UP ONCE. GET BACK TO PREP.</div>
+          <h1>Your connections<span>.</span></h1>
+          <p class="intro">
+            OpenCaselist supplies the source material. Google Drive holds the
+            documents you give ChatGPT.
+          </p>
+          <div class="settings-grid">
+            <form id="login-form" class="panel">
+              <div class="panel-number">01 / EVIDENCE SOURCE</div>
+              <h2>OpenCaselist</h2>
+              <p>
+                Use your OpenCaselist / Tabroom credentials. Your password is
+                sent to OpenCaselist over HTTPS and never saved by this app.
+              </p>
+              <label
+                >Username or email<input
+                  id="login-username"
+                  autocomplete="username"
+                  required
+                  maxlength="300" /></label
+              ><label
+                >Password<input
+                  id="login-password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  maxlength="1000"
+              /></label>
+              <div class="button-row">
+                <button class="primary" type="submit">
+                  Connect OpenCaselist</button
+                ><button id="logout" type="button">Disconnect</button>
+              </div>
+              <p id="login-status" class="quiet">
+                Session cookies stay in memory until you close the app.
+              </p>
+            </form>
+            <div class="panel">
+              <div class="panel-number">02 / NATIVE GOOGLE DOCS</div>
+              <h2>Google Drive</h2>
+              <p>
+                One-time setup: enable the Google Drive API and create a Desktop
+                OAuth client. Follow the included guide, then upload the
+                downloaded JSON here.
+              </p>
+              <a
+                href="/static/google-setup.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Open the Google setup guide ↗</a
+              ><label
+                >Google Desktop OAuth client JSON<input
+                  id="google-config"
+                  type="file"
+                  accept=".json,application/json"
+              /></label>
+              <div class="button-row">
+                <button id="google-connect" class="primary">
+                  Connect Google Drive ↗</button
+                ><button id="google-disconnect">Disconnect</button>
+              </div>
+              <p id="google-status" class="quiet"></p>
+              <p class="quiet">
+                Creates files in a “Caselist Roulette — Team Research” folder.
+                Share that folder with teammates in Drive. The app requests
+                access to its files, not your entire Drive.
+              </p>
+              <div id="google-folder"></div>
+            </div>
+          </div>
+          <form id="settings-form" class="panel handoff">
+            <div class="panel-number">03 / OPTIONAL LOCAL FOLDER</div>
+            <h2>Drive for desktop</h2>
+            <p>
+              Choose a synced team folder to index existing evidence or save
+              Word files without setting up Google OAuth. These files sync
+              through Drive for desktop; native Google Docs creation uses the
+              connection above.
+            </p>
+            <label
+              >Team folder path<input
+                id="settings-folder"
+                placeholder="Select a folder or paste its path"
+            /></label>
+            <div class="button-row">
+              <button id="pick-folder" type="button">Choose folder…</button
+              ><button class="primary" type="submit">Save folder</button>
+            </div>
+          </form>
+          <div class="panel handoff">
+            <h2>Passing it down</h2>
+            <p>
+              Share the Google research folder and team evidence folder with the
+              next captains and coach. Keep code and instructions in GitHub.
+              Each teammate installs a copy and connects their own accounts;
+              nobody hosts a team server.
+            </p>
+            <p>
+              In ChatGPT, connect Google Drive if that connection is available
+              to your account, or attach the downloaded files. Paste the handoff
+              message after creating your documents. The app does not sign into
+              ChatGPT or run it in the background.
+            </p>
+            <p class="quiet" id="data-location"></p>
+          </div>
+        </section>
+        <footer>
+          CASELIST ROULETTE
+          <span
+            >Independent team tool. Not affiliated with OpenCaselist, Google,
+            OpenAI, or the NSDA.</span
+          >
+        </footer>
+      </div>
+    </main>
+    <dialog id="card-dialog">
+      <div class="dialog-top">
+        <span class="eyebrow">SOURCE PASSAGES</span
+        ><button id="close-dialog" aria-label="Close preview">✕</button>
+      </div>
+      <div id="card-detail"></div>
+    </dialog>
+    <div id="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>

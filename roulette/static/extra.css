@@ -1,0 +1,44 @@
+.passage-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-weight: 400;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  margin: 0;
+}
+.passage-row:last-child {
+  border-bottom: 0;
+}
+.passage-row input {
+  width: auto;
+  flex: 0 0 auto;
+  margin-top: 6px;
+  accent-color: var(--accent);
+}
+.passage-row span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.setup-guide {
+  max-width: 850px;
+  margin: 40px auto;
+  padding: 45px;
+}
+.setup-guide li {
+  margin: 16px 0;
+}
+.setup-guide code {
+  overflow-wrap: anywhere;
+}
+.setup-guide h2 {
+  margin-top: 30px;
+}
+@media (max-width: 780px) {
+  .setup-guide {
+    margin: 15px;
+    padding: 22px;
+  }
+}
