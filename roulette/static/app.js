@@ -14,6 +14,7 @@ const fresh = () => ({
   title: "Untitled research packet",
   target: "",
   items: [],
+  source_documents: [],
 });
 const s = {
   page: "search",
@@ -24,6 +25,9 @@ const s = {
   offset: 0,
   total: 0,
   status: null,
+  selectedFiles: new Map(),
+  fileResults: new Map(),
+  evidenceQuery: "",
 };
 function toast(message, error = false) {
   const n = document.createElement("div");
@@ -105,6 +109,10 @@ function showPacket() {
   $("nav-count").textContent = s.packet.items.filter(
     (i) => i.kind === "card",
   ).length;
+  const count = s.packet.source_documents?.length || 0;
+  $("packet-source-note").hidden = count === 0;
+  $("packet-source-note").textContent =
+    `${count} uncut source file${count === 1 ? "" : "s"} included. Downloads contain the original files; Google Docs publishing includes full-source documents linked in the handoff.`;
 }
 async function status() {
   const d = (s.status = await api("status"));
@@ -114,9 +122,12 @@ async function status() {
     ? "● OpenCaselist connected"
     : "○ Connect OpenCaselist";
   $("connection-status").classList.toggle("connected", d.connected);
-  $("login-status").textContent = d.connected
-    ? "Connected. Session held in memory until this app closes."
-    : "Not connected. Sign in with your own OpenCaselist / Tabroom account.";
+  if (d.connected || !$("login-status").dataset.error) {
+    $("login-status").classList.remove("error");
+    $("login-status").textContent = d.connected
+      ? "Connected. Session held in memory until this app closes."
+      : "Not connected. Sign in with your own OpenCaselist / Tabroom account.";
+  }
   $("folder-summary").textContent =
     d.folder ||
     "Choose a Drive-synced folder in Connections to index team files.";
@@ -223,8 +234,8 @@ async function collect(id, q = "", indices = null) {
   remember();
   toast("Passages collected. Open Research packet to review and export.");
 }
-async function download(path, name) {
-  const blob = await api(path, { blob: true }),
+async function download(path, name, options = {}) {
+  const blob = await api(path, { ...options, blob: true }),
     a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -272,6 +283,93 @@ async function preview(id, q = "") {
     if (s.page === "library") await library();
   });
 }
+function renderSelectedFiles() {
+  const sources = [...s.selectedFiles.values()];
+  $("answer-prep").hidden = sources.length === 0;
+  $("selected-file-count").textContent =
+    `${sources.length} of 6 files selected`;
+  $("selected-file-list").innerHTML = sources
+    .map(
+      (f) =>
+        `<div class="selected-source">${esc(f.title)}<button data-action="remove-source" data-path="${esc(f.download_path)}" aria-label="Remove selected source">×</button></div>`,
+    )
+    .join("");
+  document
+    .querySelectorAll("[data-file-selection]")
+    .forEach(
+      (input) =>
+        (input.checked = s.selectedFiles.has(input.dataset.fileSelection)),
+    );
+}
+
+async function searchEvidenceFiles(query, version) {
+  const result = await api(
+    "openev/search?" + params({ q: query, year: $("openev-year").value }),
+  );
+  if (version !== searchVersion) return;
+  s.evidenceQuery = result.search_query || query;
+  for (const file of result.files) s.fileResults.set(file.download_path, file);
+  $("search-results").innerHTML =
+    `<div class="result-heading"><span>${result.files.length} Open Evidence file matches · ${result.seconds}s ${result.cached ? "· cached" : ""}</span><span class="quiet">Complete sources · ranked by indexed relevance</span></div>` +
+    (result.search_query && result.search_query !== query
+      ? `<p class="quiet">Searched keywords: ${esc(result.search_query)}</p>`
+      : "") +
+    (result.result_cap_reached
+      ? '<p class="notice">Showing the first 100 indexed file matches. Use a more specific phrase to find a particular card or source.</p>'
+      : "") +
+    (result.files
+      .map(
+        (file) =>
+          `<article class="result-card source-result"><div class="meta"><span class="badge">Uncut source file</span><span>Open Evidence ${esc(file.year)}</span><span>#${file.upstream_rank}</span></div><h3>${esc(file.title)}</h3><div class="excerpt-label">Where your search appears</div><p class="snippet">${esc(file.snippet || "No search excerpt was returned. Open the complete file to check it.")}</p><p class="quiet">${file.matched_terms.length ? "Matching terms: " + esc(file.matched_terms.join(", ")) : "Indexed match; relevance needs review"}</p><div class="card-actions"><a href="${esc(file.source_page)}" target="_blank" rel="noopener noreferrer">Open Evidence collection ↗</a><button data-action="uncut" data-path="${esc(file.download_path)}">Download full file ↓</button><label class="source-choice"><input type="checkbox" data-file-selection="${esc(file.download_path)}" ${s.selectedFiles.has(file.download_path) ? "checked" : ""}>Use for answer</label></div></article>`,
+      )
+      .join("") ||
+      empty(
+        "No Open Evidence matches returned",
+        "Try a shorter topic phrase, an author name, or another year.",
+      ));
+  $("search-results")
+    .querySelectorAll('[data-action="uncut"]')
+    .forEach((download) => {
+      const locate = document.createElement("button");
+      locate.dataset.action = "mentions";
+      locate.dataset.path = download.dataset.path;
+      locate.textContent = "Locate mentions";
+      download.after(locate);
+    });
+  renderSelectedFiles();
+}
+
+async function locateMentions(path) {
+  const file = s.fileResults.get(path) || s.selectedFiles.get(path);
+  if (!file) throw Error("Run the search again to retrieve this source.");
+  $("card-detail").innerHTML =
+    `<h2>${esc(file.title)}</h2><p class="quiet">Locations refer to extracted paragraphs or PDF pages. Use the passage text to find it in the original file.</p><div id="mention-results" class="loading">Locating matching passages in the source…</div>`;
+  if (!$("card-dialog").open) $("card-dialog").showModal();
+  try {
+    const r = await api(
+      "openev/mentions?" +
+        params({ path, q: s.evidenceQuery || $("search-query").value.trim() }),
+    );
+    $("mention-results").className = "";
+    $("mention-results").innerHTML =
+      `<p class="quiet">${r.total_matches} matching paragraphs in ${r.paragraphs_checked} checked${r.limited ? "; showing the first 100" : ""}.</p>` +
+      (r.matches
+        .map(
+          (m) =>
+            `<div class="result-card"><span class="badge">${esc(m.location)}</span><p class="snippet">${esc(m.text)}${m.truncated ? "… [paragraph continues]" : ""}</p></div>`,
+        )
+        .join("") ||
+        empty(
+          "No matching paragraph found",
+          "The indexed match may be in the filename or other document metadata. Check the uncut source.",
+        ));
+  } catch (err) {
+    $("mention-results").className = "notice error";
+    $("mention-results").textContent = err.message;
+    throw err;
+  }
+}
+
 let searchVersion = 0;
 async function search() {
   const version = ++searchVersion,
@@ -281,7 +379,9 @@ async function search() {
   $("search-results").innerHTML =
     '<div class="loading">Searching evidence…</div>';
   try {
-    if ($("search-source").value === "local") {
+    if ($("search-source").value === "openev") {
+      await searchEvidenceFiles(q, version);
+    } else if ($("search-source").value === "local") {
       const d = await api("cards?" + params({ q, limit: 60 }));
       if (version !== searchVersion) return;
       cache(d.cards);
@@ -435,6 +535,7 @@ async function importFiles(files) {
   $("file-input").value = "";
 }
 async function renderPacket() {
+  showPacket();
   await Promise.all(
     [
       ...new Set(
@@ -539,6 +640,22 @@ document.addEventListener("click", async (e) => {
       n = Number(b.dataset.index);
     if (!a) return;
     b.disabled = true;
+    if (a === "uncut") {
+      const file =
+        s.fileResults.get(b.dataset.path) ||
+        s.selectedFiles.get(b.dataset.path);
+      if (!file) throw Error("Run the search again to retrieve this source.");
+      toast("Downloading the complete original file…");
+      await download(
+        "openev/original?" + params({ path: file.download_path }),
+        file.title,
+      );
+    }
+    if (a === "mentions") await locateMentions(b.dataset.path);
+    if (a === "remove-source") {
+      s.selectedFiles.delete(b.dataset.path);
+      renderSelectedFiles();
+    }
     if (a === "preview") await preview(id, b.dataset.q || "");
     if (a === "collect") await collect(id, b.dataset.q || "");
     if (a === "browse") {
@@ -600,11 +717,120 @@ document.addEventListener("input", (e) => {
     remember();
   }
 });
+document.addEventListener("change", (e) => {
+  if (!e.target.dataset.fileSelection) return;
+  const path = e.target.dataset.fileSelection;
+  if (e.target.checked) {
+    if (s.selectedFiles.size >= 6) {
+      e.target.checked = false;
+      toast("Select up to six files for one answer brief.", true);
+      return;
+    }
+    s.selectedFiles.set(path, s.fileResults.get(path));
+  } else s.selectedFiles.delete(path);
+  renderSelectedFiles();
+});
+bind("clear-selected", "click", () => {
+  s.selectedFiles.clear();
+  renderSelectedFiles();
+});
+bind("download-selected", "click", async () => {
+  if (!s.selectedFiles.size) throw Error("Select source files first.");
+  $("answer-progress").innerHTML =
+    '<div class="loading">Downloading complete source files into one ZIP…</div>';
+  try {
+    await download("openev/originals", "OpenEvidence-uncut-sources.zip", {
+      method: "POST",
+      body: JSON.stringify({ paths: [...s.selectedFiles.keys()] }),
+    });
+    $("answer-progress").innerHTML =
+      '<div class="notice success">Complete original files downloaded. No source text was cut or rewritten.</div>';
+  } catch (err) {
+    $("answer-progress").innerHTML =
+      `<div class="notice error">${esc(err.message)}</div>`;
+    throw err;
+  }
+});
+bind("prepare-answer", "click", async () => {
+  const brief = $("answer-brief").value.trim();
+  if (!brief) {
+    $("answer-brief").focus();
+    throw Error(
+      "Paste the argument and describe what the blocks should answer.",
+    );
+  }
+  if (!s.selectedFiles.size) throw Error("Select source files first.");
+  if (s.packet.items.length && s.dirty) await save();
+  const sources = [...s.selectedFiles.values()].map((f) => ({
+    download_path: f.download_path,
+    title: f.title,
+    year: f.year,
+    snippet: f.snippet || "",
+  }));
+  const result = await post("openev/answer", {
+    query: s.evidenceQuery || $("search-query").value.trim(),
+    brief,
+    title: $("answer-title").value.trim(),
+    sources,
+  });
+  $("answer-progress").innerHTML =
+    '<div class="loading">Preparing source material and the GPT drafting brief…</div><button id="stop-answer-job">Stop preparation</button>';
+  bind("stop-answer-job", "click", async () => {
+    await post("openev/jobs/" + result.id + "/cancel");
+    toast("Stopping after the current source file.");
+  });
+  async function poll() {
+    try {
+      const job = await api("openev/jobs/" + result.id + "?limit=1");
+      const progress = $("answer-progress").querySelector(".loading");
+      if (progress)
+        progress.textContent = `${job.phase} · ${job.parsed_files + job.cached_files}/${job.matched_files} sources ready${job.retry_seconds ? " · retry in " + job.retry_seconds + "s" : ""}`;
+      if (["running", "waiting"].includes(job.status)) {
+        setTimeout(poll, 1200);
+        return;
+      }
+      if (job.status !== "done" || !job.packet_id)
+        throw Error(
+          job.status === "cancelled"
+            ? "Preparation stopped. Your source selection is still available."
+            : job.errors.map((e) => e.message).join("; ") ||
+                job.phase ||
+                "No source could be prepared.",
+        );
+      s.packet = await api("blocks/" + job.packet_id);
+      s.dirty = false;
+      showPacket();
+      $("save-status").textContent = "Saved on this device";
+      try {
+        localStorage.setItem("roulette-draft", JSON.stringify(s.packet));
+      } catch {}
+      location.hash = "packet";
+      await renderPacket();
+      await saved();
+      await status();
+      $("answer-progress").innerHTML =
+        `<div class="notice success">Prepared ${job.parsed_files + job.cached_files} full sources and matching excerpts.${job.failed_files || job.unsupported_files ? " Some sources need review; see the warnings below." : ""}</div>` +
+        (job.errors.length
+          ? `<p class="quiet">${job.errors.map((e) => esc(e.file + ": " + e.message)).join("<br>")}</p>`
+          : "");
+      if (s.status.google.connected) $("google-publish").click();
+      else
+        $("publish-result").innerHTML =
+          '<div class="notice">The answer brief and full sources are ready. Use Create Google Docs after connecting Drive, or Download files and attach the handoff and sources to ChatGPT.</div><button data-go="settings">Connect Google Drive</button>';
+    } catch (err) {
+      $("answer-progress").innerHTML =
+        `<div class="notice error">${esc(err.message)}</div>`;
+      toast(err.message, true);
+    }
+  }
+  setTimeout(poll, 300);
+});
 bind("block-title", "input", remember);
 bind("block-target", "input", remember);
 bind("search-form", "submit", search);
 bind("search-source", "change", () => {
-  $("shard-label").hidden = $("search-source").value === "local";
+  $("shard-label").hidden = $("search-source").value !== "remote";
+  $("year-label").hidden = $("search-source").value !== "openev";
 });
 bind("connection-status", "click", () => {
   location.hash = "settings";
@@ -730,6 +956,12 @@ bind("google-publish", "click", async () => {
     const r = await post("blocks/" + b.id + "/google");
     $("publish-result").innerHTML =
       `<div class="notice success"><strong>Google Docs created.</strong><div class="button-row"><a href="${esc(r.research.url)}" target="_blank" rel="noopener noreferrer">Research Packet ↗</a><a href="${esc(r.handoff.url)}" target="_blank" rel="noopener noreferrer">Prompt Backend ↗</a><a href="${esc(r.folder_url)}" target="_blank" rel="noopener noreferrer">Research folder ↗</a></div></div><label>Paste this in ChatGPT after connecting Drive, or attach downloaded files<textarea id="gpt-message" rows="5" readonly>${esc(r.chatgpt_prompt)}</textarea></label><button id="copy-gpt">Copy message for ChatGPT</button>`;
+    if (r.sources?.length) {
+      const sources = document.createElement("div");
+      sources.className = "notice";
+      sources.innerHTML = `<strong>Complete source documents</strong><ul>${r.sources.map((source) => `<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.name)}</a></li>`).join("")}</ul>`;
+      $("publish-result").append(sources);
+    }
     bind("copy-gpt", "click", async () => {
       try {
         await navigator.clipboard.writeText(r.chatgpt_prompt);
@@ -748,6 +980,9 @@ bind("google-publish", "click", async () => {
 });
 bind("login-form", "submit", async () => {
   try {
+    delete $("login-status").dataset.error;
+    $("login-status").classList.remove("error");
+    $("login-status").textContent = "Connecting to OpenCaselist…";
     await post("login", {
       username: $("login-username").value,
       password: $("login-password").value,
@@ -762,14 +997,33 @@ bind("login-form", "submit", async () => {
           .join("") +
         '<option value="openev-2026"><option value="openev-2025">';
     } catch {}
+  } catch (err) {
+    $("login-status").dataset.error = "1";
+    $("login-status").classList.add("error");
+    $("login-status").textContent = err.message;
+    throw err;
   } finally {
     $("login-password").value = "";
   }
 });
 bind("logout", "click", async () => {
   await post("logout");
+  delete $("login-status").dataset.error;
   await status();
   toast("OpenCaselist disconnected.");
+});
+bind("check-caselist", "click", async () => {
+  try {
+    const r = await api("connection-check");
+    delete $("login-status").dataset.error;
+    $("login-status").classList.remove("error");
+    $("login-status").textContent = r.message;
+  } catch (err) {
+    $("login-status").dataset.error = "1";
+    $("login-status").classList.add("error");
+    $("login-status").textContent = err.message;
+    throw err;
+  }
 });
 bind("settings-form", "submit", async () => {
   await api("settings", {
@@ -852,5 +1106,11 @@ try {
   const d = JSON.parse(localStorage.getItem("roulette-draft"));
   if (d && typeof d.title === "string" && Array.isArray(d.items)) s.packet = d;
 } catch {}
+for (let year = new Date().getFullYear(); year >= 2013; year--) {
+  const option = document.createElement("option");
+  option.value = String(year);
+  option.textContent = String(year);
+  $("openev-year").append(option);
+}
 showPacket();
 Promise.all([status(), navigate()]).catch((e) => toast(e.message, true));

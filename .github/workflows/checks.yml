@@ -17,6 +17,7 @@ jobs:
       - run: python -m pytest -q
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/browser_smoke.py
+      - run: python scripts/browser_openev_smoke.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -49,7 +50,7 @@ jobs:
   mac-candidate:
     timeout-minutes: 10
     needs: test
-    if: github.ref == 'refs/heads/fix/macos-app-bundle'
+    if: github.ref == 'refs/heads/fix/macos-app-bundle' || github.ref == 'refs/heads/research/blind-evaluation'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5

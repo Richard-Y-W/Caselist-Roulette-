@@ -27,6 +27,42 @@
   margin: 40px auto;
   padding: 45px;
 }
+.source-choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.source-choice input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.excerpt-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.selected-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+  gap: 10px;
+}
+.selected-source button {
+  padding: 2px 8px;
+}
+#answer-prep {
+  margin-top: 25px;
+  scroll-margin-top: 20px;
+}
 .setup-guide li {
   margin: 16px 0;
 }

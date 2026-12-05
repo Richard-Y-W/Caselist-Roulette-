@@ -14,8 +14,8 @@ from .evidence import MAX_FILE, SUPPORTED
 
 
 class UpstreamError(Exception):
-    def __init__(self, message, status=502):
-        self.message, self.status = message, status
+    def __init__(self, message, status=502, retry_after=0):
+        self.message, self.status, self.retry_after = message, status, retry_after
         super().__init__(message)
 
 
@@ -43,15 +43,52 @@ class Caselist:
             if response.status_code in (401, 403):
                 self.connected = False
                 message = "Sign in with your OpenCaselist/Tabroom account in Settings. Your session may have expired."
-            raise UpstreamError(str(message)[:500], response.status_code if response.status_code in (400, 401, 403, 404, 429) else 502)
+            retry_after = response.headers.get("Retry-After", "60")
+            retry_after = min(120, int(retry_after)) if retry_after.isdigit() else 60
+            raise UpstreamError(str(message)[:500], response.status_code if response.status_code in (400, 401, 403, 404, 429) else 502,
+                                retry_after if response.status_code == 429 else 0)
         return response
 
     def request(self, method, path, **kwargs):
         try:
             return self._response(self.session.request(method, self.BASE + path,
                                                        timeout=(10, 45), allow_redirects=False, **kwargs))
+        except requests.Timeout as exc:
+            raise UpstreamError("OpenCaselist timed out. Wait a moment and try again.") from exc
+        except requests.exceptions.SSLError as exc:
+            raise UpstreamError("The secure connection to OpenCaselist failed. Check your computer's date, certificate settings, or VPN.") from exc
         except requests.RequestException as exc:
+            if any(term in str(exc).lower() for term in ("10013", "permission denied", "eacces", "access is denied")):
+                raise UpstreamError("This computer blocked the connection to OpenCaselist. Check the app's network or firewall permissions.") from exc
             raise UpstreamError("Cannot reach OpenCaselist. Check your connection and try again.") from exc
+
+    def check_connection(self):
+        with self.lock:
+            self.request("GET", "/status")
+        return {"reachable": True, "connected": self.connected,
+                "message": "OpenCaselist is reachable. " + ("A local session is present; searches will check whether it is still valid." if self.connected else "Sign in with your OpenCaselist / Tabroom account next.")}
+
+    def browse(self, shard, kind="schools", school="", team="", side=""):
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", shard):
+            raise UpstreamError("Choose a valid caselist collection.", 400)
+        if kind not in ("schools", "teams", "rounds", "cites"):
+            raise UpstreamError("Choose schools, teams, rounds, or citations.", 400)
+        path = "/caselists/" + quote(shard, safe="") + "/schools"
+        if kind != "schools":
+            if not school:
+                raise UpstreamError("Choose a school first.", 400)
+            path += "/" + quote(school, safe="") + "/teams"
+        if kind in ("rounds", "cites"):
+            if not team:
+                raise UpstreamError("Choose a team first.", 400)
+            path += "/" + quote(team, safe="") + "/" + kind
+        if side and side not in ("A", "N"):
+            raise UpstreamError("Side must be A or N.", 400)
+        with self.lock:
+            data = self.request("GET", path, params={"side": side} if side else {}).json()
+        if not isinstance(data, list):
+            raise UpstreamError("OpenCaselist returned an unexpected browsing response.")
+        return data
 
     def login(self, username, password):
         with self.lock:
@@ -77,7 +114,7 @@ class Caselist:
             times.popleft()
         if len(times) >= maximum:
             wait = max(1, int(62 - (current - times[0])))
-            raise UpstreamError(f"OpenCaselist {action} limit reached. Try again in {wait} seconds.", 429)
+            raise UpstreamError(f"OpenCaselist {action} limit reached. Try again in {wait} seconds.", 429, wait)
         times.append(current)
 
     def caselists(self):
@@ -90,7 +127,7 @@ class Caselist:
     def search(self, query, shard):
         if re.search(r"[|~^;?!&%$*+=]", query):
             raise UpstreamError("OpenCaselist does not accept these search characters: | ~ ^ ; ? ! & % $ * + =", 400)
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", shard):
+        if shard != "openev-*" and not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", shard):
             raise UpstreamError("Choose a valid caselist or Open Evidence year.", 400)
         key = (query.strip(), shard)
         with self.lock:
@@ -115,11 +152,12 @@ class Caselist:
             self.cache[key] = (time.monotonic(), results)
             return {"results": results, "cached": False}
 
-    def download(self, path):
+    def download(self, path, extractable_only=True):
         clean = PurePosixPath(path)
         if not path or ".." in clean.parts or path.startswith(("/", "\\")) or ":" in path or "\\" in path:
             raise UpstreamError("Invalid OpenCaselist download path.", 400)
-        if clean.suffix.lower() not in SUPPORTED:
+        allowed = SUPPORTED if extractable_only else SUPPORTED | {".doc", ".rtf", ".odt", ".zip"}
+        if clean.suffix.lower() not in allowed:
             raise UpstreamError("This result is not a supported evidence document. Open its disclosure page instead.", 400)
         with self.lock:
             self.limit(self.download_times, 10, "download")

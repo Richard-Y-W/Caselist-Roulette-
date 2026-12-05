@@ -23,6 +23,8 @@ from .evidence import MAX_FILE, SUPPORTED, export_docx, extract, paragraphs_from
 from .store import Store, uid
 from .google_drive import GoogleDrive
 from .handoff import PROMPT_TITLE, make_prompt, prompt_docx
+from .openev_files import OpenEvidenceFiles, search_keywords
+from .openev_search import OpenEvidenceSearch
 
 STATIC = Path(__file__).parent / "static"
 
@@ -62,6 +64,25 @@ class Block(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     target: str = Field(default="", max_length=12000)
     items: list[Item] = Field(default_factory=list, max_length=200)
+    source_documents: list[str] = Field(default_factory=list, max_length=10)
+
+
+class EvidenceSource(BaseModel):
+    download_path: str = Field(min_length=1, max_length=2000)
+    title: str = Field(min_length=1, max_length=500)
+    year: str | int | None = None
+    snippet: str = Field(default="", max_length=10000)
+
+
+class AnswerResearch(BaseModel):
+    query: str = Field(min_length=1, max_length=300)
+    brief: str = Field(min_length=1, max_length=12000)
+    title: str = Field(default="", max_length=300)
+    sources: list[EvidenceSource] = Field(min_length=1, max_length=6)
+
+
+class OriginalSources(BaseModel):
+    paths: list[str] = Field(min_length=1, max_length=6)
 
 
 class CaseRequest(BaseModel):
@@ -81,6 +102,9 @@ def create_app(home=None, upstream=None):
     app.state.store, app.state.upstream, app.state.token = store, upstream, token
     google = GoogleDrive(store)
     app.state.google = google
+    openev_files = OpenEvidenceFiles(store, upstream)
+    evidence_search = OpenEvidenceSearch(store, upstream, openev_files)
+    app.state.evidence_search = evidence_search
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
     @app.middleware("http")
@@ -188,9 +212,62 @@ def create_app(home=None, upstream=None):
     def caselists():
         return upstream.caselists()
 
+    @app.get("/api/connection-check")
+    def connection_check():
+        return upstream.check_connection()
+
+    @app.get("/api/scout")
+    def scout(shard: str = Query(min_length=1, max_length=60), kind: str = "schools",
+              school: str = Query(default="", max_length=250), team: str = Query(default="", max_length=250), side: str = ""):
+        return upstream.browse(shard, kind, school, team, side)
+
     @app.get("/api/remote-search")
     def remote_search(q: str = Query(min_length=1, max_length=300), shard: str = Query(min_length=1, max_length=60)):
         return upstream.search(q.strip(), shard)
+
+    @app.get("/api/openev/search")
+    def search_openev(q: str = Query(min_length=1, max_length=300), year: str = "all"):
+        return openev_files.search(q.strip(), year)
+
+    @app.get("/api/openev/original")
+    def download_openev(path: str = Query(min_length=1, max_length=2000)):
+        raw = openev_files.original(path)
+        return FileResponse(raw["local_path"], filename=raw["name"], media_type="application/octet-stream")
+
+    @app.get("/api/openev/mentions")
+    def source_mentions(path: str = Query(min_length=1, max_length=2000), q: str = Query(min_length=1, max_length=300)):
+        return openev_files.mentions(path, q)
+
+    @app.post("/api/openev/originals")
+    def download_originals(body: OriginalSources):
+        path = store.home / "exports" / (uid() + "-uncut-sources.zip")
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as archive:
+            for source_path in dict.fromkeys(body.paths):
+                raw = openev_files.original(source_path)
+                name = safe_name(Path(raw["name"]).stem) + "-" + raw["sha256"][:8] + Path(raw["name"]).suffix.lower()
+                archive.write(raw["local_path"], name)
+        return FileResponse(path, filename="OpenEvidence-uncut-sources.zip", media_type="application/zip")
+
+    @app.post("/api/openev/answer")
+    def prepare_answer(body: AnswerResearch):
+        sources = list({s.download_path: s.model_dump() for s in body.sources}.values())
+        if any(not s["download_path"].startswith("openev/") for s in sources):
+            raise ValueError("Select Open Evidence files for this workflow.")
+        return evidence_search.start(search_keywords(body.query), selected_sources=sources, batch_size=len(sources),
+                                     brief=body.brief, title=body.title)
+
+    @app.get("/api/openev/jobs/{job_id}")
+    def evidence_job(job_id: str, offset: int = Query(default=0, ge=0), limit: int = Query(default=30, ge=1, le=100)):
+        result = evidence_search.get(job_id, offset, limit)
+        if not result:
+            raise HTTPException(404, "Research job not found.")
+        return result
+
+    @app.post("/api/openev/jobs/{job_id}/cancel")
+    def cancel_evidence_job(job_id: str):
+        if not evidence_search.cancel(job_id):
+            raise HTTPException(404, "Research job not found.")
+        return {"cancelled": True}
 
     def import_data(name, data, source="upload", source_url=""):
         cards, warning = extract(name, data)
@@ -262,6 +339,9 @@ def create_app(home=None, upstream=None):
             {**c, "paragraph_indices": relevant_paragraphs(c["paragraphs"], q)} for c in found["cards"]]}
 
     def validate_block(body):
+        for doc_id in body.source_documents:
+            if not store.document(doc_id):
+                raise ValueError("A source document is no longer available in the local library.")
         for item in body.items:
             if item.kind not in ("card", "heading", "analysis"):
                 raise ValueError("Block items must be cards, headings, or analysis.")
@@ -294,10 +374,19 @@ def create_app(home=None, upstream=None):
     def packet_cards(block):
         return {i["card_id"]: get_card(i["card_id"]) for i in block["items"] if i["kind"] == "card"}
 
+    def packet_sources(block):
+        sources = []
+        for doc_id in block.get("source_documents", []):
+            doc = store.document(doc_id)
+            if not doc:
+                raise ValueError("A full source document is no longer available. Review the packet before exporting.")
+            sources.append(doc)
+        return sources
+
     @app.get("/api/blocks/{block_id}/handoff")
     def handoff(block_id: str):
         block = get_block(block_id)
-        return {"text": make_prompt(block, cards=packet_cards(block))}
+        return {"text": make_prompt(block, cards=packet_cards(block), sources=packet_sources(block))}
 
     @app.get("/api/blocks/{block_id}/bundle")
     def bundle(block_id: str):
@@ -305,9 +394,12 @@ def create_app(home=None, upstream=None):
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr(safe_name(block["title"]) + " — Research Packet.docx", data)
-            prompt = make_prompt(block, cards=packet_cards(block))
+            prompt = make_prompt(block, cards=packet_cards(block), sources=packet_sources(block))
             z.writestr(PROMPT_TITLE + ".docx", prompt_docx(prompt))
             z.writestr("READ ME.txt", "Open the research packet and handoff in ChatGPT. Ask it to use the handoff to draft your blocks.\nThis bundle contains research excerpts and instructions, not automatically verified debate evidence.\n")
+            for source in packet_sources(block):
+                source_name = safe_name(Path(source["name"]).stem) + "-" + source["hash"][:8] + Path(source["name"]).suffix.lower()
+                z.write(store.home / "originals" / source["filename"], "Sources/" + source_name)
         return Response(buffer.getvalue(), media_type="application/zip", headers={
             "Content-Disposition": "attachment; filename*=UTF-8''" + quote(safe_name(block["title"]) + ".zip")})
 
@@ -320,18 +412,37 @@ def create_app(home=None, upstream=None):
             content = {k: v for k, v in block.items() if k != "updated"}
             manifest = {k: {field: c[field] for field in ("title", "citation", "paragraphs", "reviewed", "document_name", "source_url")}
                         for k, c in packet_cards(block).items()}
-            digest = hashlib.sha256(json.dumps([content, manifest, folder], sort_keys=True).encode()).hexdigest()
+            full_sources = packet_sources(block)
+            source_manifest = [{"id": d["id"], "hash": d["hash"]} for d in full_sources]
+            digest = hashlib.sha256(json.dumps([content, manifest, folder, source_manifest], sort_keys=True).encode()).hexdigest()
             key = "google_publish_" + digest
             record = json.loads(store.get_setting(key, "{}"))
+            if full_sources and not record.get("sources"):
+                links = []
+                for source in full_sources:
+                    source_key = "google_source_" + hashlib.sha256((folder + source["hash"]).encode()).hexdigest()
+                    link = json.loads(store.get_setting(source_key, "{}"))
+                    if not link:
+                        original = (store.home / "originals" / source["filename"]).read_bytes()
+                        if Path(source["name"]).suffix.lower() == ".docx":
+                            docx_data = original
+                        else:
+                            paragraphs, _ = paragraphs_from_file(source["name"], original)
+                            docx_data = prompt_docx(source["name"] + "\n\n" + "\n\n".join(p["text"] for p in paragraphs))
+                        link = google.create_doc("Full Source — " + source["name"], docx_data, folder)
+                        store.set_setting(source_key, json.dumps(link))
+                    links.append({**link, "name": source["name"]})
+                record["sources"] = links
+                store.set_setting(key, json.dumps(record))
             if not record.get("research"):
                 record["research"] = google.create_doc(block["title"] + " — Research Packet", data, folder)
                 store.set_setting(key, json.dumps(record))
             if not record.get("handoff"):
-                text = make_prompt(block, record["research"]["url"], packet_cards(block))
+                text = make_prompt(block, record["research"]["url"], packet_cards(block), sources=record.get("sources", []))
                 record["handoff"] = google.create_doc(PROMPT_TITLE + " — " + block["title"], prompt_docx(text), folder)
                 store.set_setting(key, json.dumps(record))
         return {**record, "folder_url": "https://drive.google.com/drive/folders/" + folder,
-                "chatgpt_prompt": "Read these two Google Docs and use the handoff to draft my requested policy debate blocks. "
+                "chatgpt_prompt": "Read the research and handoff Google Docs, including the full source documents linked in the handoff, and draft my requested policy debate blocks. "
                 "Tell me if you cannot access either document.\nResearch: " + record["research"]["url"] +
                 "\nHandoff: " + record["handoff"]["url"]}
 
@@ -359,7 +470,14 @@ def create_app(home=None, upstream=None):
             f.write(data)
         prompt_path = output / (path.stem + " — Prompt Backend.docx")
         with prompt_path.open("xb") as f:
-            f.write(prompt_docx(make_prompt(block, cards=packet_cards(block))))
+            f.write(prompt_docx(make_prompt(block, cards=packet_cards(block), sources=packet_sources(block))))
+        if block.get("source_documents"):
+            sources_dir = output / (path.stem + " — Sources")
+            sources_dir.mkdir(exist_ok=True)
+            for source in packet_sources(block):
+                source_name = safe_name(Path(source["name"]).stem) + "-" + source["hash"][:8] + Path(source["name"]).suffix.lower()
+                with (sources_dir / source_name).open("xb") as source_output:
+                    source_output.write((store.home / "originals" / source["filename"]).read_bytes())
         return {"path": str(path), "handoff_path": str(prompt_path), "message": "Saved both Word files to the team folder. Drive for desktop handles cloud sync; these are not native Google Docs."}
 
     @app.post("/api/documents/{doc_id}/publish")

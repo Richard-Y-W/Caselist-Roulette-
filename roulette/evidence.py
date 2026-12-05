@@ -8,6 +8,7 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from pypdf import PdfReader
+from .docx_text import read_docx_paragraphs
 
 MAX_FILE = 25 * 1024 * 1024
 SUPPORTED = {".docx", ".pdf", ".txt", ".md"}
@@ -64,19 +65,7 @@ def paragraphs_from_file(name, data):
     suffix = validate_file(name, data)
     warning = "Card boundaries and citations are inferred. Review against the original before use."
     if suffix == ".docx":
-        doc = Document(io.BytesIO(data))
-        paragraphs = []
-        for part in doc.iter_inner_content():
-            if hasattr(part, "runs"):
-                paragraphs.append(docx_paragraph(part))
-            else:
-                seen = set()
-                for row in part.rows:
-                    for cell in row.cells:
-                        if cell._tc in seen:
-                            continue
-                        seen.add(cell._tc)
-                        paragraphs.extend(docx_paragraph(p) for p in cell.paragraphs)
+        paragraphs = read_docx_paragraphs(data)
     elif suffix == ".pdf":
         reader = PdfReader(io.BytesIO(data))
         if reader.is_encrypted:
@@ -84,17 +73,17 @@ def paragraphs_from_file(name, data):
         if len(reader.pages) > 400:
             raise ValueError("PDF imports are limited to 400 pages. Split this document first.")
         paragraphs = []
-        for page in reader.pages:
+        for page_number, page in enumerate(reader.pages, 1):
             text = page.extract_text() or ""
-            paragraphs.extend(plain_paragraph(p.strip()) for p in re.split(r"\n\s*\n", text) if p.strip())
+            paragraphs.extend({**plain_paragraph(p.strip()), "page": page_number} for p in re.split(r"\n\s*\n", text) if p.strip())
         warning += " PDF text has no original highlighting; scanned PDFs need OCR before import."
     else:
         try:
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError as exc:
             raise ValueError("Save this text file with UTF-8 encoding before importing.") from exc
-        paragraphs = [plain_paragraph(line, bool(re.match(r"^#{1,6}\s", line)))
-                      for line in text.splitlines() if line.strip()]
+        paragraphs = [{**plain_paragraph(line, bool(re.match(r"^#{1,6}\s", line))), "line": index}
+                      for index, line in enumerate(text.splitlines(), 1) if line.strip()]
         warning += " Plain text has no original highlighting."
     paragraphs = [p for p in paragraphs if p["text"].strip()]
     if not paragraphs:

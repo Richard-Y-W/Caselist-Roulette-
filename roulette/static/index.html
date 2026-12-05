@@ -48,10 +48,11 @@
       <div class="content">
         <section id="page-search" class="page">
           <div class="eyebrow">FROM THEIR ARGUMENT TO YOUR NEXT ANSWER</div>
-          <h1>Find the evidence.<br /><span>Give GPT the brief.</span></h1>
+          <h1>Find the files.<br /><span>Then build the answer.</span></h1>
           <p class="intro">
-            Collect relevant source passages and create Google Docs that give
-            ChatGPT the material and instructions to draft your blocks.
+            Search Open Evidence for complete source files and matching
+            excerpts. Choose useful material, then prepare a Google Docs brief
+            for ChatGPT to write your blocks.
           </p>
           <form id="search-form" class="search-panel">
             <div class="search-row">
@@ -68,10 +69,17 @@
               <label
                 >Search in
                 <select id="search-source">
-                  <option value="remote">OpenCaselist</option>
+                  <option value="openev">Open Evidence — uncut files</option>
+                  <option value="remote">
+                    Team disclosures on OpenCaselist
+                  </option>
                   <option value="local">Team library on this device</option>
                 </select></label
-              ><label id="shard-label"
+              ><label id="year-label"
+                >Year<select id="openev-year">
+                  <option value="all">All years</option>
+                </select></label
+              ><label id="shard-label" hidden
                 >Collection
                 <input
                   id="search-shard"
@@ -90,10 +98,47 @@
             </div>
           </form>
           <div class="search-hint">
-            Matches are documents, not verified answers. Import a result to
-            collect relevant passages with nearby context.
+            Fast search returns uncut files and Open Evidence's matching
+            excerpts. Select up to six sources for an answer brief.
           </div>
           <div id="search-results"></div>
+          <div id="answer-prep" class="panel" hidden>
+            <div class="section-title">
+              <h2>Answer the argument</h2>
+              <span id="selected-file-count">0 files selected</span>
+            </div>
+            <p>
+              Download the original files now, or give ChatGPT the full sources
+              and a precise drafting brief.
+            </p>
+            <div id="selected-file-list" class="quiet"></div>
+            <label
+              >What should the block answer?<textarea
+                id="answer-brief"
+                rows="4"
+                maxlength="12000"
+                placeholder="Paste the argument, then describe your side, the responses you need, and the speech or block format."
+              ></textarea>
+            </label>
+            <label
+              >Research job name<input
+                id="answer-title"
+                maxlength="300"
+                placeholder="e.g. Answers to permafrost disease advantage"
+            /></label>
+            <div class="button-row">
+              <button id="download-selected">Download uncut files ↓</button
+              ><button id="prepare-answer" class="primary">
+                Answer the argument → Google Docs</button
+              ><button id="clear-selected">Clear selection</button>
+            </div>
+            <p class="quiet">
+              The answer step prepares full source documents and the GPT
+              handoff. You ask connected ChatGPT to draft and review the blocks;
+              no AI key is used here.
+            </p>
+            <div id="answer-progress" aria-live="polite"></div>
+          </div>
           <div id="search-welcome">
             <div class="section-title">
               <h2>One simple handoff</h2>
@@ -268,16 +313,17 @@
                   placeholder="Opponent: …&#10;Our side and strategy: …&#10;Blocks needed: …&#10;Speech, length, and format: …"
                 ></textarea>
               </label>
+              <p id="packet-source-note" class="notice" hidden></p>
               <div class="block-tools">
                 <button id="add-heading">+ Section heading</button
                 ><button id="add-analysis">+ Team note</button>
               </div>
               <div id="block-items"></div>
               <div class="notice">
-                Creates two documents: a readable Research Packet and “Funny
-                Funny Prompt Backend — Not for Humans.” The second is a visible
-                drafting brief for ChatGPT. You must ask ChatGPT to read the
-                documents; saving them does not trigger an AI automatically.
+                Creates a readable Research Packet and “Funny Funny Prompt
+                Backend — Not for Humans.” Selected full sources travel with the
+                handoff. Ask ChatGPT to read the documents and draft your
+                blocks.
               </div>
               <div class="export-bar">
                 <span id="save-status" class="quiet">Draft on this device</span
@@ -326,6 +372,9 @@
                 <button class="primary" type="submit">
                   Connect OpenCaselist</button
                 ><button id="logout" type="button">Disconnect</button>
+                <button id="check-caselist" type="button">
+                  Check connection
+                </button>
               </div>
               <p id="login-status" class="quiet">
                 Session cookies stay in memory until you close the app.

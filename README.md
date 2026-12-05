@@ -47,11 +47,11 @@ The server binds **only to 127.0.0.1**, on an available port. Each teammate runs
 ## Workflow
 
 1. **Connections → OpenCaselist:** sign in with your own OpenCaselist / Tabroom credentials. The password is never saved. Session cookies stay in process memory.
-2. **Find evidence:** enter keywords or exact phrases and choose a collection, such as `hspolicy26`, `ndtceda26`, or `openev-2026`. Use the collection slug that actually exists for your season. Available policy collections load after login.
-3. **Import & find passages:** download a matching document. Review source sections or collect lexical matches with adjacent paragraphs. Search results are document matches, not proof a card answers an argument.
+2. **Find files:** Open Evidence is the default. Enter keywords, an author, or an exact phrase; choose all indexed years or a specific year. Results show complete files in the provider's relevance order, matching excerpts, and download buttons. This step does not download or parse every result. The provider returns at most 100 matches; narrow the query when the cap is reached. Team disclosures and your local library are separate search options.
+3. **Download or answer:** use **Locate mentions** for paragraph/page locations, or download an unchanged original. Select up to six files and choose **Download uncut files** for a ZIP. Describe the opponent's claim, your side, and the blocks needed, then choose **Answer the argument → Google Docs**. Preparation runs in the background with progress, rate-limit waiting, and a stop button. It preserves complete sources alongside matching excerpts; it does not infer that a lexical match answers the claim.
 4. **Upload a case:** import DOCX/PDF/TXT/MD files. Suggest keywords without AI, or include the opponent's material in the packet under a clearly labeled heading. Scanned PDFs need OCR; `.doc` needs conversion to `.docx`; Google Docs can be downloaded as `.docx` for import.
 5. **Research packet:** name the job, describe what the opponent runs, your side, the blocks needed, and the requested speech / length / format. Arrange excerpts, section headings, and team notes.
-6. **Create Google Docs:** create the research and prompt documents in Drive. Open or share the returned links. Paste the app's handoff message into ChatGPT after connecting Drive there, or download the files and attach them.
+6. **Create Google Docs:** create the research and prompt documents plus selected full-source documents in Drive. Open or share the returned links. Paste the app's handoff message into ChatGPT after connecting Drive there, or download the ZIP and attach the handoff and sources. The brief asks ChatGPT to classify supporting versus answering evidence, check mechanisms and scope, draft the requested blocks, and report evidence gaps. When Drive is already connected, the answer button publishes automatically after preparation.
 
 No automatic highlighting, semantic ranking, or evidence fabrication. Excerpts retain original paragraph text in plain formatting. Noncontiguous excerpts are marked. Source citations and card boundaries are inferred and need review. Exported documents are research material, not automatically verified round-ready blocks.
 
@@ -78,12 +78,15 @@ python -m pip install -e '.[dev]'
 python -m pytest -q
 python -m playwright install chromium
 python scripts/browser_smoke.py
+python scripts/browser_openev_smoke.py
 python scripts/build_app.py
 ```
 
 The build creates a standalone executable and a distributable archive in `dist/` for the current operating system. GitHub Actions tests every push. Pushing a version tag (such as `v1.0.0`) builds Windows, Apple silicon macOS, and Linux downloads and publishes them as public GitHub Release assets after the checks pass. Manual workflow runs build verification artifacts only. These are unsigned builds; normal OS trust prompts may apply. Source launchers remain available. Google Cloud OAuth registration and personal account authorization cannot be bundled into a build.
 
 Tests cover extraction, searching, plain exports, prompt generation, folder scanning, local request protection, upstream API behavior, and mocked Google OAuth / uploads. Browser checks exercise import, source preview, packet edits, downloads, and mobile layout. Authenticated live OpenCaselist search/download and native Google Docs creation require real accounts; the automated suite uses fixtures/mocks for those operations.
+
+The reference-blind retrieval study follows [the evaluation protocol](docs/EVALUATION_PROTOCOL.md). Its local scripts save source hashes, fixed queries, coverage, and frozen rankings under ignored `build/evaluation/`. Downloaded evidence and account data are not included in Git. Model assessments of evidence quality are not independent human judge ratings.
 
 ## API and upstream references
 

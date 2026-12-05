@@ -64,6 +64,8 @@ class Store:
               CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY,title TEXT NOT NULL,
                 target TEXT NOT NULL,items TEXT NOT NULL,updated TEXT NOT NULL);
             """)
+            if "source_documents" not in {r[1] for r in c.execute("PRAGMA table_info(blocks)")}:
+                c.execute("ALTER TABLE blocks ADD COLUMN source_documents TEXT NOT NULL DEFAULT '[]'")
 
     @contextmanager
     def db(self):
@@ -119,7 +121,7 @@ class Store:
             r = c.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
         return dict(r) if r else None
 
-    def search(self, query="", tag="", document_id="", offset=0, limit=40):
+    def search(self, query="", tag="", document_id="", offset=0, limit=40, document_ids=None, exclude_document_ids=()):
         args, clauses = [], []
         join, order = "", "d.created DESC,c.ordinal"
         # Treat syntax as text; quoted phrases remain phrases. No raw FTS operators.
@@ -137,6 +139,18 @@ class Store:
         if document_id:
             clauses.append("c.document_id=?")
             args.append(document_id)
+        if document_ids is not None:
+            ids = list(dict.fromkeys(document_ids))
+            if len(ids) > 1000:
+                raise ValueError("Search at most 1,000 source documents at a time.")
+            clauses.append("c.document_id IN (" + ",".join("?" for _ in ids) + ")" if ids else "0=1")
+            args.extend(ids)
+        if exclude_document_ids:
+            ids = list(dict.fromkeys(exclude_document_ids))
+            if len(ids) > 1000:
+                raise ValueError("Exclude at most 1,000 source documents at a time.")
+            clauses.append("c.document_id NOT IN (" + ",".join("?" for _ in ids) + ")")
+            args.extend(ids)
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
         base = f"FROM cards c JOIN documents d ON d.id=c.document_id {join}{where}"
         with self.db() as c:
@@ -164,8 +178,8 @@ class Store:
 
     def save_block(self, block):
         with self.db() as c:
-            c.execute("INSERT OR REPLACE INTO blocks VALUES(?,?,?,?,?)", (block["id"], block["title"],
-                      block["target"], json.dumps(block["items"], ensure_ascii=False), now()))
+            c.execute("INSERT OR REPLACE INTO blocks(id,title,target,items,updated,source_documents) VALUES(?,?,?,?,?,?)", (block["id"], block["title"],
+                      block["target"], json.dumps(block["items"], ensure_ascii=False), now(), json.dumps(block.get("source_documents", []))))
         return self.block(block["id"])
 
     def block(self, block_id):
@@ -175,6 +189,7 @@ class Store:
             return None
         result = dict(r)
         result["items"] = json.loads(result["items"])
+        result["source_documents"] = json.loads(result["source_documents"])
         return result
 
     def blocks(self):
