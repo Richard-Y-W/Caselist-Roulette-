@@ -30,7 +30,7 @@ def main():
         # Pass the isolated data path through Launch Services explicitly. No
         # browser is opened, and no personal Drive/OpenCaselist account is used.
         command = ["open", "-n", "-W", "--env", "ROULETTE_DATA_DIR=" + str(temp / "private"),
-                   str(app), "--args", "--no-browser", "--port", str(port)]
+                   "--env", "ROULETTE_NO_BROWSER=1", str(app), "--args", "--port", str(port)]
         launcher = subprocess.Popen(command)
         pid = None
         try:
@@ -61,7 +61,7 @@ def main():
             # bundle, never another running installation of Caselist Roulette.
             processes = subprocess.check_output(["ps", "-axo", "pid=,command="], text=True)
             for line in processes.splitlines():
-                if str(executable) + " --no-browser --port " + str(port) in line:
+                if str(executable) + " --port " + str(port) in line:
                     pid = int(line.strip().split(None, 1)[0])
                     break
             assert pid, "Could not identify the launched test process"

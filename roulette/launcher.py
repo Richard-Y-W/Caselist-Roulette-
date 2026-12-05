@@ -1,4 +1,5 @@
 import argparse
+import os
 import socket
 import sys
 import threading
@@ -40,7 +41,7 @@ def main():
     config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", access_log=False,
                             log_config=None if sys.platform == "darwin" and getattr(sys, "frozen", False) else uvicorn.config.LOGGING_CONFIG)
     server = uvicorn.Server(config)
-    if not args.no_browser:
+    if not args.no_browser and os.environ.get("ROULETTE_NO_BROWSER") != "1":
         def open_when_ready():
             while not server.started and not server.should_exit:
                 time.sleep(0.1)
@@ -49,7 +50,11 @@ def main():
         threading.Thread(target=open_when_ready, daemon=True).start()
     print(f"\nCaselist Roulette\n{url}\n\nRuns only on this computer. Close this window or press Ctrl+C to stop.\n", flush=True)
     try:
-        server.run(sockets=[sock])
+        if sys.platform == "darwin" and getattr(sys, "frozen", False) and not args.no_browser:
+            from .mac_controller import run_controller
+            run_controller(server, sock, url)
+        else:
+            server.run(sockets=[sock])
     finally:
         sock.close()
 
