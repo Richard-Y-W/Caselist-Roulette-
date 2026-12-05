@@ -45,6 +45,12 @@ def main():
             else:
                 logs = temp / "private/logs/launcher.log"
                 raise RuntimeError("Mac .app never started.\n" + (logs.read_text() if logs.exists() else "No startup log created."))
+            processes = subprocess.check_output(["ps", "-axo", "pid=,command="], text=True)
+            for line in processes.splitlines():
+                if str(executable) + " --port " + str(port) in line:
+                    pid = int(line.strip().split(None, 1)[0])
+                    break
+            assert pid, "Could not identify the launched test process"
             with httpx.Client(base_url=url, timeout=30) as client:
                 token = re.search(r'name="roulette-token"\s+content="([^"]+)"', response.text).group(1)
                 client.headers["X-Roulette-Token"] = token
@@ -59,13 +65,11 @@ def main():
                 assert export.content.startswith(b"PK")
             # Find only the process whose executable is inside this unique temp
             # bundle, never another running installation of Caselist Roulette.
-            processes = subprocess.check_output(["ps", "-axo", "pid=,command="], text=True)
-            for line in processes.splitlines():
-                if str(executable) + " --port " + str(port) in line:
-                    pid = int(line.strip().split(None, 1)[0])
-                    break
-            assert pid, "Could not identify the launched test process"
             print("Mac extracted .app passed: signature, Launch Services startup, assets, import, search, save, and ZIP export.")
+        except Exception:
+            logs = temp / "private/logs/launcher.log"
+            print("Packaged app log:\n" + (logs.read_text() if logs.exists() else "No app log found."), flush=True)
+            raise
         finally:
             if pid:
                 os.kill(pid, 15)
