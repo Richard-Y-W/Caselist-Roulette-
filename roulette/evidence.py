@@ -134,8 +134,21 @@ def suggest_queries(paragraphs):
     words = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z-]{2,}", text) if w.lower() not in STOP]
     pairs = Counter(" ".join(pair) for pair in zip(words, words[1:]) if pair[0] != pair[1])
     singles = Counter(words)
+    # Preserve distinctive legal mechanisms and expanded acronyms. Whole debate
+    # tags are often sentences: searching their first 160 characters obscures
+    # the operative phrase and produces weak source matches.
+    named = []
+    heading_text = "\n".join(headings)
+    for pattern in (r"\((?:or\s+)?([A-Z][A-Za-z-]+(?:\s+[A-Z][A-Za-z-]+){1,7})\)",
+                    r"\b((?:[A-Z][a-z]+\s+){1,5}(?:Act|Clause|Court|Doctrine|Amendment|Program|General))\b"):
+        named.extend('"' + match + '"' for match in re.findall(pattern, heading_text))
+    acronyms = [word for word, _ in Counter(re.findall(r"\b[A-Z]{3,8}\b", heading_text)).most_common(4)
+                if word not in {"AND", "BUT", "THE", "OFF", "CASE", "SOLVENCY", "TOC", "DOCX", "PDF"}]
+    short_headings = [h for h in headings if len(h) <= 64 and 2 <= len(h.split()) <= 8
+                      and not re.search(r"open source|\b(?:octas|semis|finals|round\s+\d)\b|\bshould\s*$", h, re.I)
+                      and not re.fullmatch(r"[\d\W]*(?:[1-9][AN][CR]|OFF|CASE)[\d\W]*", h, re.I)]
     queries = []
-    for q in headings[:8] + [p for p, _ in pairs.most_common(8)] + [w for w, _ in singles.most_common(5)]:
+    for q in named[:4] + acronyms + short_headings[:4] + [p for p, _ in pairs.most_common(12)] + [w for w, _ in singles.most_common(5)]:
         q = re.sub(r"[|~^;?!&%$*+=]", " ", q).strip()[:160]
         if q and q.lower() not in [x.lower() for x in queries]:
             queries.append(q)

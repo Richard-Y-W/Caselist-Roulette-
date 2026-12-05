@@ -124,6 +124,18 @@ def test_empty_request_does_not_search_everything(evidence_client):
     assert upstream.searches == []
 
 
+def test_uploaded_case_suggestions_keep_the_actual_legal_mechanism():
+    from roulette.evidence import suggest_queries
+    suggestions = suggest_queries([
+        {"heading": True, "text": "Open Source---TOC Octas"},
+        {"heading": True, "text": "FTCA (or Federal Tort Claims Act) cases overwhelmingly favor the government due to hypothetical policy immunity. The CP replaces this with liability, revitalizing accountable governance."},
+        {"heading": False, "text": "An unrelated term occurs frequently. " * 20},
+    ])
+    assert suggestions[0] == '"Federal Tort Claims Act"'
+    assert not any("Open Source" in q for q in suggestions)
+    assert all(len(q) <= 160 for q in suggestions)
+
+
 @pytest.mark.parametrize("path", ["openev/2025/../secret.docx", "openev/2025/C:/secret.docx", "openev/2025/CAMP\\secret.docx", "openev/2025/" + "a" * 2100])
 def test_original_rejects_invalid_paths_before_upstream(evidence_client, path):
     client, _, upstream = evidence_client
