@@ -36,12 +36,31 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install -e '.[dev]'
       - run: python scripts/build_app.py
+      - if: runner.os == 'macOS'
+        run: python scripts/macos_package_smoke.py
       - uses: actions/upload-artifact@v6
         with:
           name: CaselistRoulette-${{ runner.os }}
           path: |
             dist/*.zip
             dist/*.tar.gz
+          if-no-files-found: error
+  mac-candidate:
+    needs: test
+    if: github.ref == 'refs/heads/fix/macos-app-bundle'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e '.[dev]'
+      - run: python scripts/build_app.py
+      - run: python scripts/macos_package_smoke.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: CaselistRoulette-macOS-candidate
+          path: dist/CaselistRoulette-macOS-*.zip
           if-no-files-found: error
   release:
     needs: package

@@ -8,6 +8,16 @@ import webbrowser
 import uvicorn
 
 from .app import create_app
+from .store import default_home
+
+
+def configure_windowed_logging():
+    """Finder-launched apps have no terminal; retain startup errors on disk."""
+    if sys.platform == "darwin" and getattr(sys, "frozen", False):
+        directory = default_home() / "logs"
+        directory.mkdir(parents=True, exist_ok=True)
+        log = (directory / "launcher.log").open("a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = log
 
 
 def main():
@@ -15,6 +25,7 @@ def main():
         from .dialog import pick_folder
         pick_folder()
         return
+    configure_windowed_logging()
     parser = argparse.ArgumentParser(description="Caselist Roulette — local team evidence tools")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int, default=0)
@@ -26,7 +37,8 @@ def main():
     port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     app = create_app()
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", access_log=False)
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", access_log=False,
+                            log_config=None if sys.platform == "darwin" and getattr(sys, "frozen", False) else uvicorn.config.LOGGING_CONFIG)
     server = uvicorn.Server(config)
     if not args.no_browser:
         def open_when_ready():
