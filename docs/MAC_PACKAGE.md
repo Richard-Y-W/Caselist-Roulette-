@@ -8,6 +8,8 @@ On the Mac runner, the candidate is extracted from its distribution ZIP, its bun
 
 Finder-launched apps do not have a terminal. The launcher therefore writes startup output to the private app data directory under `logs/launcher.log` and avoids terminal-dependent logging configuration.
 
+The extracted-app test exposed a separate export failure: python-docx loads `parts/../templates/default-footer.xml` relative to its module file. With only bytecode in the frozen module archive, the intermediate `docx/parts` directory did not exist. POSIX path traversal failed even though the templates were present. Collecting the full docx package includes its source directories and templates. The packaged import/save/export test covers this failure; source-only tests cannot reproduce that layout.
+
 ## What this does not establish
 
 Ad-hoc signing is not an Apple Developer ID signature or notarization. The candidate can pass runtime and signature checks on the runner while still being blocked by Gatekeeper after a browser download. Apple notarization requires the maintainer's signing identity and Apple developer credentials, which have not been provided. Do not treat this candidate as notarized or recommend disabling macOS security globally.

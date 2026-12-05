@@ -19,6 +19,7 @@ if not args.package_only:
     mode = ["--onedir", "--windowed", "--osx-bundle-identifier", "org.caselist-roulette.desktop", "--codesign-identity", "-"] if sys.platform == "darwin" else ["--onefile"]
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", *mode,
                 "--name", "CaselistRoulette", "--add-data", "roulette/static:roulette/static",
+                "--collect-all", "docx",
                 "--collect-submodules", "keyring.backends", "--hidden-import", "roulette.dialog",
                 "run.py"], check=True)
 
