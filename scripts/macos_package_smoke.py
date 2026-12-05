@@ -67,6 +67,7 @@ def main():
             # bundle, never another running installation of Caselist Roulette.
             print("Mac extracted .app passed: signature, Launch Services startup, assets, import, search, save, and ZIP export.")
         except Exception:
+            time.sleep(0.5)  # The server can finish logging after sending HTTP 500.
             logs = temp / "private/logs/launcher.log"
             print("Packaged app log:\n" + (logs.read_text() if logs.exists() else "No app log found."), flush=True)
             raise

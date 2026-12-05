@@ -38,8 +38,9 @@ def main():
     port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     app = create_app()
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", access_log=False,
-                            log_config=None if sys.platform == "darwin" and getattr(sys, "frozen", False) else uvicorn.config.LOGGING_CONFIG)
+    # Both streams are real log files in the Mac bundle, so Uvicorn's ordinary
+    # error handler can retain complete tracebacks without an attached terminal.
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", access_log=False)
     server = uvicorn.Server(config)
     if not args.no_browser and os.environ.get("ROULETTE_NO_BROWSER") != "1":
         def open_when_ready():
