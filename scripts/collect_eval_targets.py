@@ -31,7 +31,8 @@ def main():
                 document = existing
                 card_count = existing["cards"]
             else:
-                r = c.post("/api/remote-import", json={"path": case["source_path"], "source_url": case["source_url"]})
+                print(case["id"] + ": importing target through the compatibility server", flush=True)
+                r = c.post("/api/remote-import", json={"path": case["source_path"], "source_url": case["source_url"]}, timeout=300)
                 if r.is_error:
                     print(f"{case['id']}: HTTP {r.status_code}: {r.json().get('detail')}", flush=True)
                     continue

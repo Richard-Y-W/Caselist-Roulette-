@@ -80,7 +80,8 @@ class OpenEvidenceFiles:
                 "paragraphs_checked": len(paragraphs), "warning": warning, "limited": len(matches) > 100}
 
     def original(self, path):
-        if not path.startswith("openev/"):
+        if (len(path) > 2000 or not re.match(r"^openev/\d{4}/.+", path)
+                or ".." in PurePosixPath(path).parts or ":" in path or "\\" in path):
             raise ValueError("Choose an Open Evidence source file.")
         key = hashlib.sha256(path.encode()).hexdigest()
         with self.lock:

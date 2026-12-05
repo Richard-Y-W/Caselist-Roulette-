@@ -124,6 +124,23 @@ def test_empty_request_does_not_search_everything(evidence_client):
     assert upstream.searches == []
 
 
+@pytest.mark.parametrize("path", ["openev/2025/../secret.docx", "openev/2025/C:/secret.docx", "openev/2025/CAMP\\secret.docx", "openev/2025/" + "a" * 2100])
+def test_original_rejects_invalid_paths_before_upstream(evidence_client, path):
+    client, _, upstream = evidence_client
+    assert client.get("/api/openev/original", params={"path": path}).status_code in (400, 422)
+    assert upstream.downloads == []
+
+
+def test_duplicate_selection_prepares_one_source(evidence_client):
+    client, _, upstream = evidence_client
+    source = client.get("/api/openev/search", params={"q": "permafrost"}).json()["files"][0]
+    job_id = client.post("/api/openev/answer", json={"query": "permafrost", "brief": "Answer disease", "sources": [source, source]}).json()["id"]
+    job = wait_job(client, job_id)
+    assert job["matched_files"] == 1
+    assert len(job["document_ids"]) == 1
+    assert len(upstream.downloads) == 1
+
+
 def test_cancel_during_download_does_not_create_a_packet(tmp_path):
     entered, release = threading.Event(), threading.Event()
     class Blocking(EvidenceUpstream):

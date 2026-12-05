@@ -25,6 +25,11 @@ class OpenEvidenceSearch:
 
     def start(self, query, year="all", batch_size=4, offset=0, exclude_ids=(), selected_sources=None, brief="", title=""):
         query = query.strip()
+        if selected_sources:
+            unique = {}
+            for source in selected_sources:
+                unique.setdefault(source["download_path"], source)
+            selected_sources = list(unique.values())
         if not query:
             raise ValueError("Enter evidence keywords or an exact phrase.")
         if year != "all" and (not year.isdigit() or not 2000 <= int(year) <= 2100):

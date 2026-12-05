@@ -22,6 +22,12 @@ QUERIES = {
     "case-03": ["capitalism sustainable", "Putin regime collapse"],
     "case-04": ["Arctic shipping", "supply chain resilience"],
 }
+HOLDOUT_QUERIES = {
+    "case-05": ["central economic planning", "executive orders"],
+    "case-06": ['"passive takings"', '"Stafford Act"'],
+    "case-07": ["Arctic deterrence", "Nordic proliferation"],
+    "case-08": ["Solicitor General independence", "Confucian utilitarianism"],
+}
 
 
 def save(path, value):
@@ -32,10 +38,12 @@ def save(path, value):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:58509")
-    parser.add_argument("--case", choices=list(QUERIES))
+    parser.add_argument("--split", choices=["development", "holdout"], default="development")
+    parser.add_argument("--case", choices=[*QUERIES, *HOLDOUT_QUERIES])
     args = parser.parse_args()
-    plan_path = CACHE / "development-query-plan.json"
-    plan = {"queries": QUERIES, "year": 2025, "files_per_query": 2, "cards_per_case": 10,
+    selected_queries = QUERIES if args.split == "development" else HOLDOUT_QUERIES
+    plan_path = CACHE / (args.split + "-query-plan.json")
+    plan = {"queries": selected_queries, "year": 2025, "files_per_query": 2, "cards_per_case": 10,
             "selection": "First two upstream file matches, no relevance-based replacement; unsupported and failed files remain failures.",
             "scope": "Queries address selected positions, not every argument in each disclosure.", "references_opened": False}
     if plan_path.exists():
@@ -45,7 +53,7 @@ def main():
         save(plan_path, plan)
     with client(args.url) as connection:
         live = Store(connection.get("/api/status").raise_for_status().json()["data_dir"])
-        for case_id, queries in QUERIES.items():
+        for case_id, queries in selected_queries.items():
             if args.case and args.case != case_id:
                 continue
             run_dir = CACHE / "retrieval" / case_id
