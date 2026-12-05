@@ -1,0 +1,750 @@
+{
+  "sampling_sha256": "447362b40c090c43abef6177ef414fd72b2ad051cb5cf35e2d1da790e7c527e7",
+  "seed": 20261204,
+  "description": "Reference-blind baseline retrieval before the explicit year-constraint fix. Each case searched only downloaded 2025 sources, but the provider returned mixed-year records inside its 100-result cap.",
+  "cases": [
+    {
+      "id": "case-01",
+      "split": "development",
+      "school": "MontgomeryBell",
+      "team": "SeJo",
+      "side": "A",
+      "round": "1",
+      "opponent": "BASIS Peoria JG",
+      "source_url": "https://opencaselist.com/hspolicy25/MontgomeryBell/SeJo",
+      "source_path": "hspolicy25/MontgomeryBell/SeJo/MontgomeryBell-SeJo-Aff-11.-TOC-Round-1.docx",
+      "target_sha256": "e4a35179d194d20273e1e7ffe7920902355728664efc52103b0277cbabe43233",
+      "frozen_retrieval_sha256": "eb29232f1a11f3f7466583f72d29d6fc701fc243806bfdd97a9b665f404febaa",
+      "frozen_at": "2026-12-05T06:11:11.700056+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "permafrost disease",
+        "pandemic extinction"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/CNDI/DA - Pandemics - CNDI 2025.docx",
+          "title": "DA - Pandemics - CNDI 2025.docx",
+          "status": "parsed",
+          "sha256": "abfad0c7563d89ada8171f4eba61b0eec1bf6f0b0fa4ff66df17d28c64245a93",
+          "sections": 27
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/MSDI/DA - Methuselah - MSDI 2025.docx",
+          "title": "DA - Methuselah - MSDI 2025.docx",
+          "status": "parsed",
+          "sha256": "7cad4369c4d4e39eaae96505413eab6e7ac26c0c24d82a5bb98049f9eef1bdb3",
+          "sections": 45
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/CNDI/DA - Pandemics - CNDI 2025.docx",
+          "title": "DA - Pandemics - CNDI 2025.docx",
+          "status": "parsed",
+          "sha256": "abfad0c7563d89ada8171f4eba61b0eec1bf6f0b0fa4ff66df17d28c64245a93",
+          "sections": 27
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/MSDI/DA - Methuselah - MSDI 2025.docx",
+          "title": "DA - Methuselah - MSDI 2025.docx",
+          "status": "parsed",
+          "sha256": "7cad4369c4d4e39eaae96505413eab6e7ac26c0c24d82a5bb98049f9eef1bdb3",
+          "sections": 45
+        }
+      ],
+      "sections_searched": 72,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 10,
+      "candidate_fingerprints": [
+        "d157ea474326f7cd653453c3e414f5764c175764e67c5e810876e771a131674d",
+        "06724e46b5f4c6981664ffc706f68b575b4b625ed679d43d3e4fbceb5f2e3507",
+        "da969e4d1645e82d16821e99f2e7bba4a65ce11cff1fda8b2af385d0efc95420",
+        "adbee7b33902548161d71aac5fda83e4c28b72f665e483aca2e8485883caef73",
+        "99d98fb9f8c01e0664cf3522455f623c68e7c7a63d3886c5e795b07b40cb6902",
+        "702629b13a89bfbcc77ac1f2a8de8a25d54da1cacb0840db3dc9fdbeb77437ec",
+        "7848084ee4fd6832e57930e3a8a4272ab64bcb434e940f74b5405a2125dd56e5",
+        "89207a76dd2ddb82c32ebdafff8f2fdb7cb5638c8f1a6898165af6f358e2a9a1",
+        "e76f42925ac9959fffc86b7d645539dfa5e91c9e0c5da2d4ab3a70b8f240663a",
+        "0086153c17729d95e62d6d9ff85e101810b739ed21822ec2e2c2b90df2d7e235"
+      ],
+      "reference_pair_verified": false,
+      "reference_status": "no_verified_downloadable_pair",
+      "reference_collection_failure": null,
+      "reference_sources": [],
+      "comparison": null
+    },
+    {
+      "id": "case-02",
+      "split": "development",
+      "school": "GlenbrookNorth",
+      "team": "CaRo",
+      "side": "N",
+      "round": "Octas",
+      "opponent": "Whitney Young BM",
+      "source_url": "https://opencaselist.com/hspolicy25/GlenbrookNorth/CaRo",
+      "source_path": "hspolicy25/GlenbrookNorth/CaRo/GlenbrookNorth-CaRo-Neg-0---TOC-Octas.docx",
+      "target_sha256": "86532ed4fb944cf0cf0941367a6a1f136f107e9326890c342a600c41c7ec8048",
+      "frozen_retrieval_sha256": "216cce852b8691fb36c3a0d3dbe363ab0e6e8edba737af8c74133b33e4c39a2a",
+      "frozen_at": "2026-12-05T06:11:38.410299+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "passive takings",
+        "Coast Guard politics"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/Aff - Feminism - DDI 2025 BDK.docx",
+          "title": "Aff - Feminism - DDI 2025 BDK.docx",
+          "status": "parsed",
+          "sha256": "6a5c718fec6c4bdbf4ab79f6318d44992bcfed33a6310f135d1b7d275604dc6b",
+          "sections": 8
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/Case Neg - Arctic Command - DDI 2025 MS.docx",
+          "title": "Case Neg - Arctic Command - DDI 2025 MS.docx",
+          "status": "parsed",
+          "sha256": "14f379840061fc305658f947ed154084d3680be4ab45140d0765de78e2101c62",
+          "sections": 65
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/NHSI/Aff - Icebreakers - Northwestern 2025.docx",
+          "title": "Aff - Icebreakers - Northwestern 2025.docx",
+          "status": "parsed",
+          "sha256": "9fd1ef59daa716af1930fc7a648ced1c766c525f4e17be2912641290c8a67c2e",
+          "sections": 110
+        }
+      ],
+      "sections_searched": 183,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 10,
+      "candidate_fingerprints": [
+        "88784176e0359a8d8e8088922d479e26edb0ae80212436defba30df384005ecd",
+        "cf73c560a35ac10f412d638835a771fc0b46ca30524989ac9e13769e57dd2f3d",
+        "6ae6fda959bd05db0a4b26456f6e21e57eb485a586c45b332b4a518ab2e111eb",
+        "8379029589ad9c0c34bbdeab8a613be4c65f980758e250c4cff146b65726b8ee",
+        "2986f1eb43c73d671eea5c03a1710616dd47be4ebc5563f18aa12ccd9de53c6f",
+        "92bad9f5f4cfd60b892144731a1c8c97d0460d67dd714bfcb6a938f164511b08",
+        "6b2eaaded0d4a1ab48ed79f3286faf7dd59e03d7237675277ea038c539276b01",
+        "8ac4ce67f2bc55c286be5598f32ae4d233e2a1661bbf05422e4261f63cc61a18",
+        "4d796287a541f3fd265bcb3140185bbc0b4bc4aa27f41396d6b6eed595dc6565",
+        "e04f1deef2d0d21c17e56ae0f744d89dac560b4811b24000da0ccb093fa9e612"
+      ],
+      "reference_pair_verified": false,
+      "reference_status": "no_verified_downloadable_pair",
+      "reference_collection_failure": null,
+      "reference_sources": [],
+      "comparison": null
+    },
+    {
+      "id": "case-03",
+      "split": "development",
+      "school": "MontgomeryBell",
+      "team": "SeJo",
+      "side": "N",
+      "round": "4",
+      "opponent": "Brooklyn Technical LG",
+      "source_url": "https://opencaselist.com/hspolicy25/MontgomeryBell/SeJo",
+      "source_path": "hspolicy25/MontgomeryBell/SeJo/MontgomeryBell-SeJo-Neg-11.-TOC-Round-4.docx",
+      "target_sha256": "ed4e2d4b961198467e2279b7d0cba1ef74181e50cdfc06e5d513723d0447e737",
+      "frozen_retrieval_sha256": "f253376cd61a1de96ac661181611cb7897a2286f3967562aa51e3a925bb41e72",
+      "frozen_at": "2026-12-05T06:13:44.406157+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "capitalism sustainable",
+        "Putin regime collapse"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/CNDI/K - Capitalism - CNDI 2025.docx",
+          "title": "K - Capitalism - CNDI 2025.docx",
+          "status": "parsed",
+          "sha256": "9b7be13ed74027c7c5293d20448db230df8d026a3be082b52247bed63c181fbc",
+          "sections": 70
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/HDC/K - Capitalism - Harvard 2025.docx",
+          "title": "K - Capitalism - Harvard 2025.docx",
+          "status": "parsed",
+          "sha256": "efdfaed171c65ed1a27ad41064d37f9d406d2f0d62e570343d117d3b6aa5ef8d",
+          "sections": 76
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/UM7/Aff - Science Diplomacy Supplement - Michigan 2025 CFMP.docx",
+          "title": "Aff - Science Diplomacy Supplement - Michigan 2025 CFMP.docx",
+          "status": "parsed",
+          "sha256": "2786884aa2f4e1ca938b444d6c6c3818b29833b92b3585fdaf8871cca8e07382",
+          "sections": 54
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/UM7/Impact - Turns - Michigan 2025 BBEJM.docx",
+          "title": "Impact - Turns - Michigan 2025 BBEJM.docx",
+          "status": "parsed",
+          "sha256": "89370d8bd0d5db0c43bc1cc22791bfe454d1b49edd4c98a78373a0d1ce7cf5aa",
+          "sections": 241
+        }
+      ],
+      "sections_searched": 441,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 10,
+      "candidate_fingerprints": [
+        "94e0ff06436333603e2a903270babb97c29bb3d6cc60ae7d12896823209756fd",
+        "5a7d243c2ca0e6528482b09fa552293ac1cf6677b25f0ab9a6cbe941daf76b83",
+        "c2627ea797d4e18ee7824c28dbf446368746fc9f990a11bdcf0f83e6bc05f92b",
+        "9dad44c1e622d4aab2a170e9f7ac4fdc3cde133b33540a2dc97c3f086c3ba1c9",
+        "45947811169760ae1c60ad88a38ba39f6e0943d42598b1d2322c4814418c3729",
+        "096697ec7f87b270a17ceebc92192d1c9543599dfe414678e16c5e54d8684595",
+        "dcb08259042ce340f9eea6850d09e050b91b927a886393c9aa3628f625d2821e",
+        "ff3362fa9c2b3cb361f6380dc33a1ea0b22e4b51cf035f66b7b54d2e67425ae8",
+        "586a9247b5b1247800df65b934d7c671488598781dca70bd2c3e7e8f1478556f",
+        "da2d5012d440bc41c5a39b0be4ece112ed176164924c73e680cd1a82a20c2c69"
+      ],
+      "reference_pair_verified": false,
+      "reference_status": "no_verified_downloadable_pair",
+      "reference_collection_failure": null,
+      "reference_sources": [],
+      "comparison": null
+    },
+    {
+      "id": "case-04",
+      "split": "development",
+      "school": "Westwood",
+      "team": "AnGu",
+      "side": "A",
+      "round": "Semis",
+      "opponent": "Montgomery Bell Academy HL",
+      "source_url": "https://opencaselist.com/hspolicy25/Westwood/AnGu",
+      "source_path": "hspolicy25/Westwood/AnGu/Westwood-AnGu-Aff-Tournament-of-Champions-Semis.docx",
+      "target_sha256": "5c228f2cd6701823abe9993f9a844d807a6c1a5e3b0d76587279013faf9894a7",
+      "frozen_retrieval_sha256": "79448e81c2380aaeb9c3768dba536f7ff93bdf3fdc3cde811c656823500209c2",
+      "frozen_at": "2026-12-05T06:14:27.201608+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "Arctic shipping",
+        "supply chain resilience"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/Case Neg - Search And Rescue - DDI 2025 HKL.docx",
+          "title": "Case Neg - Search And Rescue - DDI 2025 HKL.docx",
+          "status": "parsed",
+          "sha256": "a7290a6a5cc515fd6dccf1a040418c487f2f66919a11c7c2c252299dc19505c8",
+          "sections": 28
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/DDI/Aff - Search And Rescue - DDI 2025 MS.docx",
+          "title": "Aff - Search And Rescue - DDI 2025 MS.docx",
+          "status": "parsed",
+          "sha256": "991233a63792cd43092e1c35355f8652c9cc39176973b5568eded80b93f5bb91",
+          "sections": 62
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/UM7/Aff - Military Bases - Michigan 2025 CFMP.docx",
+          "title": "Aff - Military Bases - Michigan 2025 CFMP.docx",
+          "status": "parsed",
+          "sha256": "3b2efc543cea0b55366469b170da686e6830e81a051f29a00ca7a2b1533b4e27",
+          "sections": 69
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/CNDI/Aff - REM Mining - CNDI 2025.docx",
+          "title": "Aff - REM Mining - CNDI 2025.docx",
+          "status": "parsed",
+          "sha256": "3b757bbb71d28a5fc7d3520d8e0bf1575e21f11c11a20a53b61caddca450d5d4",
+          "sections": 75
+        }
+      ],
+      "sections_searched": 234,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 10,
+      "candidate_fingerprints": [
+        "ad02a68a3d1b5e80e4b800a52181c57bd30c632c4ef451c9aadbc85f90662a62",
+        "4f9a2ccfa36e2c4c55152f4262d3ad05502f64a01d1652401b0997cdd0072be5",
+        "a791d10943e444529acb7c73da96a539833198a33c684a28cddf89852eb3c281",
+        "136e38739f35d860225cf8f7004be74edc8457fd71747ddd0f7d724ea77da011",
+        "91fba4ce5ef262e999e690d87d8b75b7e7d70e407095ad25866e98e99c2ecf66",
+        "382f451b253e9b0f6388beb3a3a0996a6d2816f159c19252b706536f82567fb3",
+        "a1ddab36e0b222c5072346d3019f65d2ec501b595c6f16008cbc13dc70301165",
+        "88fc19e8a70baa161ce89a09dc7c0655f44beefa0beb118dc1ae854017ef2fdc",
+        "03316fb53014c3cb8db36c14e6e17a69d87db6fe37179ad5315851604843fd34",
+        "d321ade78e09bff25e5480e9f0696dfa0aaff502f98e7a611c157e3cdf063d70"
+      ],
+      "reference_pair_verified": true,
+      "reference_status": "compared",
+      "reference_collection_failure": null,
+      "reference_sources": [
+        {
+          "school": "MontgomeryBell",
+          "team": "HoLi",
+          "round_id": 1357402,
+          "side": "N",
+          "round": "Semis",
+          "tournament": "10 - TOC",
+          "opponent": "Westwood AG",
+          "source_path": "hspolicy25/MontgomeryBell/HoLi/MontgomeryBell-HoLi-Neg-10---TOC-Semis.docx",
+          "source_url": "https://opencaselist.com/hspolicy25/MontgomeryBell/HoLi"
+        }
+      ],
+      "comparison": {
+        "case": "case-04",
+        "frozen_sha256": "79448e81c2380aaeb9c3768dba536f7ff93bdf3fdc3cde811c656823500209c2",
+        "reference_sha256": "73ee6d5c17f85094842c08a051ad0cdd1c468429ba1d9e632187f7a5d8407112",
+        "candidate_sections": 10,
+        "reference_sections": 117,
+        "candidate_sections_with_shared_url": 0,
+        "candidate_sections_with_exact_paragraph": 0,
+        "limitation": "Conservative lexical overlap, not semantic equivalence, direction, quality, or a round ballot."
+      }
+    },
+    {
+      "id": "case-05",
+      "split": "holdout",
+      "school": "MontgomeryBell",
+      "team": "HoLi",
+      "side": "N",
+      "round": "Octas",
+      "opponent": "Blue Valley North CT",
+      "source_url": "https://opencaselist.com/hspolicy25/MontgomeryBell/HoLi",
+      "source_path": "hspolicy25/MontgomeryBell/HoLi/MontgomeryBell-HoLi-Neg-10---TOC-Octas.docx",
+      "target_sha256": "7f4a92f28b9c18e2de974e6d07284e16391f140a4a78e69c86970ae7fe3db3b0",
+      "frozen_retrieval_sha256": "4c13824ecc1940a425bee63e3459f1ac8a84d1fcc429836eebfd2ac9a8fa41d7",
+      "frozen_at": "2026-12-05T15:22:27.650280+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "central economic planning",
+        "executive orders"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/UM7/K - Capitalism - Michigan 2025 BBEJM.docx",
+          "title": "K - Capitalism - Michigan 2025 BBEJM.docx",
+          "status": "parsed",
+          "sha256": "d82cd7ea6ee0a1280a5baf450b9fdac821c5c8893efb6036f768d605a38a6bb8",
+          "sections": 252
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/HDC/K - Capitalism - Harvard 2025.docx",
+          "title": "K - Capitalism - Harvard 2025.docx",
+          "status": "parsed",
+          "sha256": "efdfaed171c65ed1a27ad41064d37f9d406d2f0d62e570343d117d3b6aa5ef8d",
+          "sections": 76
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/DA AND AT DA - Politics - DDI 2025 MS.docx",
+          "title": "DA AND AT DA - Politics - DDI 2025 MS.docx",
+          "status": "parsed",
+          "sha256": "0735000c08fd981bc868153169dcaaf09592cb5f731d3e6a3f3c0d97d41da412",
+          "sections": 185
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/DDI/DA AND AT DA - Politics - DDI 2025 KT.docx",
+          "title": "DA AND AT DA - Politics - DDI 2025 KT.docx",
+          "status": "parsed",
+          "sha256": "7bc59307656f82468dcdde5caab9914f9fe1519e2e280745d5b408977e0afa05",
+          "sections": 189
+        }
+      ],
+      "sections_searched": 702,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 8,
+      "candidate_fingerprints": [
+        "40212e40af9f80c3480251e6976599074e3a35ad0d86113d0c82848863e86bf1",
+        "402b1a953c4ea909af646681f5bdc99d42a0d7ef3d6793d93e1773ce5817a8c0",
+        "4875d3c77854244e7560fe4bc4eefdae32b251c425366c2f783ada63dd860f7c",
+        "e7e7c82f36f46b5f928e5ebef485a6d488d1b2539b92403a1c85906f43f1f869",
+        "ceda65ee1ef3cb3d9292231bac129235fb1beabf655b6276840be070a181ace6",
+        "e7d7520895b0ba5fcfa1658613170cbee582b018a4d2e93253cb7c966de29813",
+        "eafae3082e8d429c7b195c77679a4b44dd809ad9c82f9f31dbcf6c0a51559990",
+        "4a763054503866832ff2999847bb2558371cde30f8e98451f411df3519ebc42f",
+        "4910ee86fbccd536f2b2ed949e2fe62e6808b9d9f32f5f6426eb8a20119ed9a8",
+        "fea73304077eadc32ec3e8658b855b33141d994f13e49a215518596cb0c043a3"
+      ],
+      "reference_pair_verified": false,
+      "reference_status": "no_verified_downloadable_pair",
+      "reference_collection_failure": null,
+      "reference_sources": [],
+      "comparison": null
+    },
+    {
+      "id": "case-06",
+      "split": "holdout",
+      "school": "GlenbrookNorth",
+      "team": "CaRo",
+      "side": "A",
+      "round": "4",
+      "opponent": "Liberal Arts and Science BC",
+      "source_url": "https://opencaselist.com/hspolicy25/GlenbrookNorth/CaRo",
+      "source_path": "hspolicy25/GlenbrookNorth/CaRo/GlenbrookNorth-CaRo-Aff-0---TOC-Round-4.docx",
+      "target_sha256": "a9fec63b9c187cdc15ec6886cb452247b6491f037eac3189812a8b560dbf0d7d",
+      "frozen_retrieval_sha256": "ed8cc12a4074ffe698c9ff4d632ebf934b936f19dfdd8ec7193d022126910903",
+      "frozen_at": "2026-12-05T15:22:40.311825+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "\"passive takings\"",
+        "\"Stafford Act\""
+      ],
+      "upstream_counts": [
+        0,
+        19
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/Case Neg - Indigenous Cooperation - DDI 2025 HKL.docx",
+          "title": "Case Neg - Indigenous Cooperation - DDI 2025 HKL.docx",
+          "status": "parsed",
+          "sha256": "d7eae2fea97247ab015c72134e51187878cc79b087aa93000d70edb6146a60a8",
+          "sections": 26
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/UM7/Aff - Native Climate Adaptation - Starter Pack - Michigan 2025.docx",
+          "title": "Aff - Native Climate Adaptation - Starter Pack - Michigan 2025.docx",
+          "status": "parsed",
+          "sha256": "6ee42bfe2118cd6ae38f597a73e752d3361a7faa35c9510296abf3fa97e50a32",
+          "sections": 76
+        }
+      ],
+      "sections_searched": 102,
+      "candidate_sections": 2,
+      "distinct_candidate_texts": 2,
+      "candidate_fingerprints": [
+        "bb49ec279b663a1e93362c4dd30e1a094677102820803df44195deec44cbe342",
+        "633c4d2bad0ddfa50c068a131cde17b347e562e64e2f9d121da099f85194aa13"
+      ],
+      "reference_pair_verified": true,
+      "reference_status": "compared",
+      "reference_collection_failure": null,
+      "reference_sources": [
+        {
+          "school": "LiberalArtsAndScienceAcademy",
+          "team": "BhCo",
+          "round_id": 1355803,
+          "side": "N",
+          "round": "4",
+          "tournament": "13---Tournament of Champions",
+          "opponent": "GBN CR",
+          "source_path": "hspolicy25/LiberalArtsAndScienceAcademy/BhCo/LiberalArtsAndScienceAcademy-BhCo-Neg-13---Tournament-of-Champions-Round-4.docx",
+          "source_url": "https://opencaselist.com/hspolicy25/LiberalArtsAndScienceAcademy/BhCo"
+        }
+      ],
+      "comparison": {
+        "case": "case-06",
+        "frozen_sha256": "ed8cc12a4074ffe698c9ff4d632ebf934b936f19dfdd8ec7193d022126910903",
+        "reference_sha256": "9a7bc025f46079b19002884099942b188c7549112efb3e966ec548e83dd860a0",
+        "candidate_sections": 2,
+        "reference_sections": 27,
+        "candidate_sections_with_shared_url": 0,
+        "candidate_sections_with_exact_paragraph": 0,
+        "limitation": "Conservative lexical overlap, not semantic equivalence, direction, quality, or a round ballot."
+      }
+    },
+    {
+      "id": "case-07",
+      "split": "holdout",
+      "school": "MontgomeryBell",
+      "team": "HoLi",
+      "side": "A",
+      "round": "5",
+      "opponent": "Interlake OC",
+      "source_url": "https://opencaselist.com/hspolicy25/MontgomeryBell/HoLi",
+      "source_path": "hspolicy25/MontgomeryBell/HoLi/MontgomeryBell-HoLi-Aff-10---TOC-Round-5.docx",
+      "target_sha256": "b4ac3b9d36d39543a5037b51b4b0a3fb9a87e72182a37f2b41cbadb37c5a9428",
+      "frozen_retrieval_sha256": "39825c5afa7c1a759a7248dd756c599c6ace04c57056b80d96966a2c65c27138",
+      "frozen_at": "2026-12-05T15:23:18.985006+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "6d7f0d7adeb09dc7e1d1ee462bbd01c32fcc16732a82972f2648389edf8c75cd",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "Arctic deterrence",
+        "Nordic proliferation"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/DA AND AT DA - Asia Pivot - DDI 2025 KT.docx",
+          "title": "DA AND AT DA - Asia Pivot - DDI 2025 KT.docx",
+          "status": "parsed",
+          "sha256": "7c133331de5fa08aa11b891fcfbb43f5e9884753177914127a929c677b95a6e4",
+          "sections": 46
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/JDI/Aff AND Case Neg - Missile Defense Domain Awareness Supplment - JDI 2025.docx",
+          "title": "Aff AND Case Neg - Missile Defense Domain Awareness Supplment - JDI 2025.docx",
+          "status": "parsed",
+          "sha256": "20483c41fa2f439ba78f71d6f2ba75c84d5c16397e8b4887a8c18021beb6da43",
+          "sections": 87
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/DDI/Case Neg - BMD - DDI 2025 KT.docx",
+          "title": "Case Neg - BMD - DDI 2025 KT.docx",
+          "status": "parsed",
+          "sha256": "6e6d5c51aeca4fa932701d173a2be1c263843a2f7d6b5c659c003ca3fa85225d",
+          "sections": 79
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/MSDI/Aff - Science Cooperation - MSDI 2025.docx",
+          "title": "Aff - Science Cooperation - MSDI 2025.docx",
+          "status": "parsed",
+          "sha256": "f3dea7845600b00880e6939cb1660d38037a965d214efd11c2b279548f69a8f7",
+          "sections": 109
+        }
+      ],
+      "sections_searched": 321,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 9,
+      "candidate_fingerprints": [
+        "351d3381a5d7157cb5654577f21fc1072841c06d7520e0a7998668e789eba7be",
+        "1033184460a66c4b314ec0232ea058e35d554c82faf32ff5d11a054bad89776c",
+        "dccdbb8f9bacc69f7626c01dc94ee79f9cff6d4d5bde7b7a4976f383765409cb",
+        "77b99647c6083ed46d27cced3644c5daecad9dcb15cee99df8de5176f4a8bebd",
+        "30ee87064806eea649d6f5516a3ab81e4a924156e98656b85c3a6e80bf38f7ca",
+        "6472932077ac5764da2b2389f6c7c46d251bd91f75078b9844ef33199b8aacd5",
+        "2dfa82cc9c16ee930eca8131b5e83c3a1d3984bad5f6b42a0fe26f5ab387e83c",
+        "841dba6476284ee840abd01e36f4c394d9e545dbeeeb73351b09792423260f5d",
+        "35c5c9ff75c5391072fa31e5e1826ec74d3d778f16368aef08d733d3cc5e8fd5",
+        "19d5a478c7e8320478e2d0457c0c1b1a9f1ae8221be1ad3f7d639c42c8cefec1"
+      ],
+      "reference_pair_verified": true,
+      "reference_status": "compared",
+      "reference_collection_failure": null,
+      "reference_sources": [
+        {
+          "school": "Interlake",
+          "team": "ChOl",
+          "round_id": 1356034,
+          "side": "N",
+          "round": "5",
+          "tournament": "10 - 54th Annual Tournament of Champions",
+          "opponent": "Montgomery Bell HL",
+          "source_path": "hspolicy25/Interlake/ChOl/Interlake-ChOl-Neg-10---54th-Annual-Tournament-of-Champions-Round-5.docx",
+          "source_url": "https://opencaselist.com/hspolicy25/Interlake/ChOl"
+        }
+      ],
+      "comparison": {
+        "case": "case-07",
+        "frozen_sha256": "39825c5afa7c1a759a7248dd756c599c6ace04c57056b80d96966a2c65c27138",
+        "reference_sha256": "111752f92698c7f88cdbbfda74ae6084e48a075d5ab7b5b6961b6b8d1929e4b7",
+        "candidate_sections": 10,
+        "reference_sections": 56,
+        "candidate_sections_with_shared_url": 0,
+        "candidate_sections_with_exact_paragraph": 0,
+        "limitation": "Conservative lexical overlap, not semantic equivalence, direction, quality, or a round ballot."
+      }
+    },
+    {
+      "id": "case-08",
+      "split": "holdout",
+      "school": "Westwood",
+      "team": "AnGu",
+      "side": "N",
+      "round": "7",
+      "opponent": "Montgomery Bell HL",
+      "source_url": "https://opencaselist.com/hspolicy25/Westwood/AnGu",
+      "source_path": "hspolicy25/Westwood/AnGu/Westwood-AnGu-Neg-Tournament-of-Champions-Round-7.docx",
+      "target_sha256": "57b93850ebc7669fbaf5d8e47daf0ae398df632fd8d9c9d1207b6522cc95160c",
+      "frozen_retrieval_sha256": "209ef1892839f8df0af00d63f92e76422eee484cf9456cdb3902e8e9f23497f3",
+      "frozen_at": "2026-12-05T15:24:45.200465+00:00",
+      "algorithm_sha256": {
+        "roulette/store.py": "76d33d1f296f4557ed832654acc75918e74ce522eb4ee8ec29a39c5af6417620",
+        "roulette/evidence.py": "f61547f472025d41236ab38030fef700f996ccc7efade0cc440e10bd4ca39d49",
+        "roulette/docx_text.py": "e102e7046346bc98ca12a028c64b9c16547b16db5ee9299757b67b1a7401f87f"
+      },
+      "queries": [
+        "Solicitor General independence",
+        "Confucian utilitarianism"
+      ],
+      "upstream_counts": [
+        100,
+        100
+      ],
+      "source_selections": [
+        {
+          "rank": 1,
+          "path": "openev/2025/KKB/Plea Bargains AT File - Kankee Briefs 2025.docx",
+          "title": "Plea Bargains AT File - Kankee Briefs 2025.docx",
+          "status": "parsed",
+          "sha256": "fb35856c3d406cc15adec61751139e6d282008be65823c297d46fb664ef56293",
+          "sections": 74
+        },
+        {
+          "rank": 1,
+          "path": "openev/2025/HDC/K - Settler Colonialism - Harvard 2025.docx",
+          "title": "K - Settler Colonialism - Harvard 2025.docx",
+          "status": "parsed",
+          "sha256": "ddc20f0f7248507b37471fdc47c31ed10be1858b96897b7702c1d8bcbb31e4f4",
+          "sections": 61
+        },
+        {
+          "rank": 2,
+          "path": "openev/2025/UM7/Impact - Wipeout - Aff Supplement - Michigan 2025 BBEJM.docx",
+          "title": "Impact - Wipeout - Aff Supplement - Michigan 2025 BBEJM.docx",
+          "status": "parsed",
+          "sha256": "0bf0e99a8e898aab4db90da7aa3faa1fe29393d8b9b0c7ff025bf5559608e563",
+          "sections": 8
+        }
+      ],
+      "sections_searched": 143,
+      "candidate_sections": 10,
+      "distinct_candidate_texts": 10,
+      "candidate_fingerprints": [
+        "cfe3b342c2e10753319b03fabe562d34620a67094328f9ff5a033adc48ba2acc",
+        "15f6d918378a613aeebd471999c78eb91b0cb576f64f10c4b85eccefebe9ee10",
+        "b700f0d7e517cfa8c32cc8a27cb8271f756ffe1c21fb434516c8db1996a35e6e",
+        "0dbf534eb761f37f49224e54fb77234f71c4c07c518d645e5071797723e91c3b",
+        "77d2d4cae48c3c5c9c7af4d66922fa320efddc7c28fd3a0420bdc9a2284a3950",
+        "e6e080138a65fe2c0fa9f3307338bcd953e0780ad639778d0be96dce401eb119",
+        "ec704ab80fb7d004f7e1d249fa482721fab63b3249c64f78208c418562a65abc",
+        "847bee5c787f8b01ba3b2bf5c6a019703c6adfc765a576415ce1fa39229f4469",
+        "ca3875a590662a548f9be9d334740797ba04853e02686e93035848eb82990da2",
+        "2587882468dceac81c948942ef6bbaa722747f0e819f437f53c59ec940adad65"
+      ],
+      "reference_pair_verified": true,
+      "reference_status": "collection_failed",
+      "reference_collection_failure": {
+        "case": "case-08",
+        "error": "ReadTimeout",
+        "timeout_seconds": 300,
+        "provenance": "Observed failed local compatibility-server imports in command sessions 4361, 23593, and 23883; no source contents were recovered."
+      },
+      "reference_sources": [
+        {
+          "school": "MontgomeryBell",
+          "team": "HoLi",
+          "round_id": 1357366,
+          "side": "A",
+          "round": "7",
+          "tournament": "10 - TOC",
+          "opponent": "Westwood AG",
+          "source_path": "hspolicy25/MontgomeryBell/HoLi/MontgomeryBell-HoLi-Aff-10---TOC-Round-7.docx",
+          "source_url": "https://opencaselist.com/hspolicy25/MontgomeryBell/HoLi"
+        }
+      ],
+      "comparison": null
+    }
+  ],
+  "unique_downloaded_source_hashes": 25,
+  "total_candidate_sections": 72,
+  "cases_with_verified_downloadable_reference": 4,
+  "comparisons_completed": 3,
+  "live_workflow": {
+    "mode": "live authenticated compatibility bridge; all-year and specific-year search",
+    "all_years_verified": true,
+    "all_years_returned": [
+      "2013",
+      "2014",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2024",
+      "2025",
+      "2026"
+    ],
+    "file": "DA - Pandemics - CNDI 2025.docx",
+    "source_path": "openev/2025/CNDI/DA - Pandemics - CNDI 2025.docx",
+    "sha256": "abfad0c7563d89ada8171f4eba61b0eec1bf6f0b0fa4ff66df17d28c64245a93",
+    "file_matches": 100,
+    "fast_search_seconds": 0.046,
+    "cached": true,
+    "mention_matches": 75,
+    "packet_excerpts": 4,
+    "original_byte_parity": true,
+    "google_live_verified": false,
+    "total_seconds": 0.322
+  },
+  "extraction_comparison": [
+    {
+      "case": "case-01",
+      "old_seconds": 16.8292,
+      "new_seconds": 0.3165,
+      "old_paragraphs": 472,
+      "new_paragraphs": 472,
+      "paragraph_text_identical": true
+    },
+    {
+      "case": "case-02",
+      "old_seconds": 4.8519,
+      "new_seconds": 0.2181,
+      "old_paragraphs": 427,
+      "new_paragraphs": 427,
+      "paragraph_text_identical": true
+    }
+  ],
+  "limitations": [
+    "Small purposive team pool and seeded within-team sample; not representative of all debate.",
+    "Two human-authored queries and at most two eligible files per query; no claim to exhaustive source coverage.",
+    "Case-02 contained a human query-construction mistake: passive takings rather than the actual Federal Tort Claims Act position.",
+    "Later product fixes were informed by these runs. These frozen results do not measure the final implementation's answer precision.",
+    "URL and exact-paragraph overlap are not semantic answer quality or an actual round ballot."
+  ]
+}

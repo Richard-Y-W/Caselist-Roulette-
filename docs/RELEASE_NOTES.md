@@ -8,7 +8,18 @@ No Python installation is needed for these packaged downloads. The archives incl
 
 The app opens in your browser and runs only on your computer. It supports OpenCaselist research, source passage collection, Word packet downloads, and native Google Docs creation with a companion ChatGPT handoff brief. The Google connection requires the one-time OAuth setup described in the included guide. No AI API key is required.
 
-### Mac changes in v1.0.1
+### Changes in v1.1.0
+
+- Fast Open Evidence search returns ranked, complete source files without downloading every result. Search across years or constrain a particular year, with matching excerpts and paragraph/page locations.
+- Select up to six sources, download their unchanged originals, or prepare full-source documents and an answer brief for Google Docs → ChatGPT. No AI API key is needed.
+- Preserve selections and the drafting brief across refreshes and app restarts. Show progress, rate-limit waiting, cancellation, and omitted-source warnings.
+- Consolidate identical excerpts, recognize longer card tags, and improve suggested searches for named legal mechanisms.
+- Speed up Word extraction; two real-file comparisons preserved paragraph text while reducing extraction time substantially.
+- Add live retrieval checks, 41 backend tests, two browser workflows, and a documented eight-task reference-blind baseline study. The study found substantial retrieval gaps: keyword matches are not automatically good answers. See `docs/EVALUATION_RESULTS.md`.
+
+Native Google Docs requires the included OAuth setup. The teammate explicitly asks connected ChatGPT to draft and review the blocks; this app does not automatically invoke ChatGPT. Live Google export was not verified in the evaluation environment.
+
+### Mac changes introduced in v1.0.1
 
 - Replaces the raw executable with a standard `.app` bundle and a native **Open research desk / Quit** window.
 - Preserves bundle permissions and symbolic links in the downloadable ZIP.

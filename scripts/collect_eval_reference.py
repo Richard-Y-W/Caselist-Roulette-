@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import httpx
 
 from live_eval import client
 from roulette.store import Store, now
@@ -11,6 +12,7 @@ from roulette.store import Store, now
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("case")
+    p.add_argument("--cached-only", action="store_true")
     args = p.parse_args()
     cache = Path("build/evaluation")
     frozen = cache / "retrieval" / args.case / "frozen.json"
@@ -28,7 +30,17 @@ def main():
         store = Store(c.get("/api/status").raise_for_status().json()["data_dir"])
         doc = next((d for d in store.documents() if d["name"] == source["source_path"].split("/")[-1] and d["source_url"] == source["source_url"]), None)
         if not doc:
-            result = c.post("/api/remote-import", json={"path": source["source_path"], "source_url": source["source_url"]}, timeout=300).raise_for_status().json()
+            if args.cached_only:
+                print("Reference is not yet cached. No new import started.")
+                return
+            try:
+                result = c.post("/api/remote-import", json={"path": source["source_path"], "source_url": source["source_url"]}, timeout=300).raise_for_status().json()
+            except httpx.HTTPError as error:
+                failure = cache / "reference-failures" / (args.case + ".json")
+                failure.parent.mkdir(exist_ok=True)
+                failure.write_text(json.dumps({"case": args.case, "error": type(error).__name__, "observed_at": now(), "timeout_seconds": 300}), encoding="utf-8")
+                print(args.case + ": reference collection failed: " + type(error).__name__)
+                return
             doc = store.document(result["id"])
         record = {**source, "case": args.case, "reference_opened_at": now(), "retrieval_sha256_before_opening": digest,
                   "sha256": doc["hash"], "local_original": str(store.home / "originals" / doc["filename"])}

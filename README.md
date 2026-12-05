@@ -87,7 +87,7 @@ The build creates a standalone executable and a distributable archive in `dist/`
 
 Tests cover extraction, searching, plain exports, prompt generation, folder scanning, local request protection, upstream API behavior, and mocked Google OAuth / uploads. Browser checks exercise import, source preview, packet edits, downloads, and mobile layout. Authenticated live OpenCaselist search/download and native Google Docs creation require real accounts; the automated suite uses fixtures/mocks for those operations.
 
-The reference-blind retrieval study follows [the evaluation protocol](docs/EVALUATION_PROTOCOL.md). Its local scripts save source hashes, fixed queries, coverage, and frozen rankings under ignored `build/evaluation/`. Downloaded evidence and account data are not included in Git. Model assessments of evidence quality are not independent human judge ratings.
+The reference-blind retrieval study follows [the evaluation protocol](docs/EVALUATION_PROTOCOL.md); read the [results and limitations](docs/EVALUATION_RESULTS.md). Its local scripts save source hashes, fixed queries, coverage, and frozen rankings under ignored `build/evaluation/`. Downloaded evidence and account data are not included in Git. Model assessments of evidence quality are not independent human judge ratings.
 
 ## API and upstream references
 

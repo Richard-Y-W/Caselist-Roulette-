@@ -101,7 +101,7 @@ def safe_name(name):
 
 
 def create_app(home=None, upstream=None):
-    app = FastAPI(title="Caselist Roulette local API", version="1.0.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Caselist Roulette local API", version="1.1.0", docs_url=None, redoc_url=None)
     store, upstream = Store(home), upstream or Caselist()
     token = secrets.token_urlsafe(32)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="roulette-import")
