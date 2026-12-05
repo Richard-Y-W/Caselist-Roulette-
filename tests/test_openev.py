@@ -75,10 +75,35 @@ def test_fast_search_does_not_download_or_cut_files(evidence_client):
     r = client.get("/api/openev/search", params={"q": "permafrost disease", "year": "all"})
     assert r.status_code == 200
     assert len(r.json()["files"]) == 2
-    assert upstream.searches == [("permafrost disease", "openev-*")]
+    assert upstream.searches == [("permafrost disease", "openev")]
     assert upstream.downloads == []
     assert app.state.store.stats()["documents"] == 0
     assert r.json()["files"][0]["matched_terms"] == ["permafrost", "disease"]
+
+
+def test_year_search_constrains_provider_and_checks_original_paths(evidence_client):
+    client, _, upstream = evidence_client
+    response = client.get("/api/openev/search", params={"q": "disease", "year": "2025"}).json()
+    assert upstream.searches == [("(disease) AND year:2025", "openev-2025")]
+    assert len(response["files"]) == 1
+    assert response["files"][0]["year"] == 2025
+    assert upstream.downloads == []
+
+
+def test_source_selection_and_brief_survive_app_restart(tmp_path):
+    home = tmp_path / "private"
+    draft = {"query": "permafrost disease", "brief": "Draft a 2NC block", "title": "Disease answers", "sources": [
+        {"download_path": "openev/2025/CAMP/source.docx", "title": "source.docx", "year": 2025}]}
+    app = create_app(home, EvidenceUpstream())
+    with TestClient(app) as client:
+        client.headers["X-Roulette-Token"] = app.state.token
+        assert client.put("/api/research-draft", json=draft).status_code == 200
+    reopened = create_app(home, EvidenceUpstream())
+    with TestClient(reopened) as client:
+        client.headers["X-Roulette-Token"] = reopened.state.token
+        saved = client.get("/api/research-draft").json()
+        assert saved["brief"] == draft["brief"]
+        assert saved["sources"][0]["download_path"] == draft["sources"][0]["download_path"]
 
 
 def test_original_download_is_unchanged_and_cached(evidence_client):
@@ -212,7 +237,7 @@ def test_answer_prepares_full_sources_and_a_grounded_handoff(evidence_client):
     bundled = client.get(f"/api/blocks/{packet['id']}/bundle")
     with zipfile.ZipFile(io.BytesIO(bundled.content)) as z:
         assert z.read(next(n for n in z.namelist() if n.startswith("Sources/"))) == upstream.data
-    assert upstream.searches == [("permafrost disease", "openev-*")]
+    assert upstream.searches == [("permafrost disease", "openev")]
     assert len(upstream.downloads) == 1
 
 
@@ -246,6 +271,18 @@ def test_legacy_files_can_download_but_are_not_claimed_as_extracted(evidence_cli
     assert job["cards"] == []
 
 
+def test_partial_preparation_records_excluded_sources_in_the_handoff(evidence_client):
+    client, _, _ = evidence_client
+    sources = client.get("/api/openev/search", params={"q": "disease"}).json()["files"]
+    job_id = client.post("/api/openev/answer", json={"query": "disease", "brief": "Answer disease", "sources": sources}).json()["id"]
+    job = wait_job(client, job_id)
+    assert job["status"] == "done" and job["unsupported_files"] == 1
+    packet = client.get("/api/blocks/" + job["packet_id"]).json()
+    assert len(packet["source_documents"]) == 1
+    handoff = client.get(f"/api/blocks/{packet['id']}/handoff").json()["text"]
+    assert "Legacy evidence.doc" in handoff and "NOT included" in handoff
+
+
 def test_empty_source_scope_never_searches_other_documents(tmp_path):
     store = Store(tmp_path)
     from roulette.evidence import extract
@@ -271,6 +308,41 @@ def test_windowed_parser_preserves_text_tabs_hyperlinks_and_breaks():
     result = read_docx_paragraphs(out.getvalue())
     assert result[0]["text"] == p.text
     assert result[0]["source_paragraph"] == 1
+
+
+def test_long_bold_card_tag_is_not_misnamed_as_the_speech_header():
+    from roulette.evidence import extract
+    doc = Document()
+    doc.add_heading("1NC", 2)
+    tag = "Arctic military securitization marginalizes indigenous human security. " * 5
+    doc.add_paragraph().add_run(tag).bold = True
+    doc.add_paragraph("Example Author 2021, Example Book, https://example.org/book")
+    doc.add_paragraph("The source explains a distinct mechanism of insecurity.")
+    out = io.BytesIO(); doc.save(out)
+    cards, _ = extract("long-tag.docx", out.getvalue())
+    assert len(cards) == 1
+    assert cards[0]["title"] == tag.strip()
+    assert cards[0]["paragraphs"][-1]["text"] == "The source explains a distinct mechanism of insecurity."
+
+
+def test_identical_excerpts_across_different_originals_are_consolidated(evidence_client):
+    client, app, upstream = evidence_client
+    doc = Document(io.BytesIO(upstream.data))
+    doc.core_properties.title = "Different original, same evidence"
+    out = io.BytesIO(); doc.save(out)
+    second = out.getvalue()
+    assert second != upstream.data
+    original_download = upstream.download
+    upstream.download = lambda path, extractable_only=True: ("Another file.docx", second) if "Another" in path else original_download(path, extractable_only)
+    source = client.get("/api/openev/search", params={"q": "permafrost disease"}).json()["files"][0]
+    another = {**source, "download_path": "openev/2025/CAMP/Another file.docx", "title": "Another file.docx"}
+    job_id = client.post("/api/openev/answer", json={"query": "permafrost disease", "brief": "Answer disease", "sources": [source, another]}).json()["id"]
+    job = wait_job(client, job_id)
+    assert job["status"] == "done"
+    packet = client.get("/api/blocks/" + job["packet_id"]).json()
+    assert len(packet["source_documents"]) == 2
+    assert sum(i["kind"] == "card" for i in packet["items"]) == 1
+    assert job["duplicate_excerpts_skipped"] == 1
 
 
 def test_existing_packet_migrates_without_losing_content(tmp_path):

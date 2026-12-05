@@ -36,24 +36,30 @@ class OpenEvidenceFiles:
     def search(self, query, year="all"):
         if year != "all" and (not year.isdigit() or not 2000 <= int(year) <= 2100):
             raise ValueError("Choose all Open Evidence years or a four-digit year.")
-        shard = "openev-*" if year == "all" else "openev-" + year
+        shard = "openev" if year == "all" else "openev-" + year
         started = time.perf_counter()
         actual_query = search_keywords(query)
-        response = self.upstream.search(actual_query, shard)
-        terms = list(dict.fromkeys(w.lower() for w in re.findall(r"\w[\w-]*", actual_query)))
+        # Live responses can include other years despite a year-specific shard.
+        # Constrain the indexed year as well, then verify original-file paths.
+        provider_query = actual_query if year == "all" else f"({actual_query}) AND year:{year}"
+        response = self.upstream.search(provider_query, shard)
+        terms = list(dict.fromkeys(w.lower() for w in re.findall(r"\w[\w-]*", actual_query) if w.upper() not in ("AND", "OR", "NOT")))
         files = []
         for rank, source in enumerate(response["results"]):
             path = source.get("download_path", "")
-            if not path.startswith("openev/"):
+            year_match = re.match(r"^openev/(\d{4})/.+", path)
+            if not year_match:
+                continue
+            if year != "all" and not path.startswith(f"openev/{year}/"):
                 continue
             text = (source.get("title", "") + " " + source.get("snippet", "")).lower()
             matches = [t for t in terms if t in text]
             files.append({**source, "matched_terms": matches,
-                          "year": source.get("year") or path.split("/")[1],
+                          "year": int(year_match.group(1)),
                           "preview_location": "Open Evidence search excerpt",
                           "source_page": "https://opencaselist.com/openev/" + path.split("/")[1],
                           "upstream_rank": rank + 1})
-        return {"files": files, "cached": response.get("cached", False), "query": query, "search_query": actual_query, "year": year,
+        return {"files": files, "cached": response.get("cached", False), "query": query, "search_query": actual_query, "provider_query": provider_query, "year": year,
                 "seconds": round(time.perf_counter() - started, 3), "result_cap_reached": len(response["results"]) >= 100,
                 "ordering": "Open Evidence's indexed relevance ranking; answer quality has not yet been reviewed"}
 

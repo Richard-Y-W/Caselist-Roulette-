@@ -71,6 +71,14 @@ def main():
                 page.get_by_text("Word paragraph 3", exact=True).wait_for()
                 page.locator("#card-dialog").evaluate("dialog => dialog.close()")
                 page.get_by_label("Use for answer").check()
+                page.locator("#answer-brief").fill("Answer inevitable extinction from permafrost disease; distinguish transmission from viability. Draft a 2NC block with evidence gaps.")
+                page.locator("#answer-title").fill("Disease answers")
+                with page.expect_response(lambda r: r.url.endswith("/api/research-draft") and r.request.method == "PUT"):
+                    page.locator("#answer-title").press("Tab")
+                page.reload()
+                page.locator("#selected-file-count").filter(has_text="1 of 6 files selected").wait_for()
+                assert page.locator("#answer-title").input_value() == "Disease answers"
+                assert "2NC block" in page.locator("#answer-brief").input_value()
                 page.screenshot(path=output / "05-openev-files-desktop.png", full_page=True)
                 with page.expect_download() as downloaded:
                     page.locator("#download-selected").click()

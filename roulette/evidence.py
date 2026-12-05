@@ -101,7 +101,7 @@ def extract(name, data):
     paragraphs, warning = paragraphs_from_file(name, data)
     groups, current, title = [], [], Path(name).stem
     for i, p in enumerate(paragraphs):
-        short = len(p["text"]) < 280
+        short = len(p["text"]) <= 500
         bold = short and p["runs"] and all(r.get("bold") for r in p["runs"] if r["text"].strip())
         next_is_cite = i + 1 < len(paragraphs) and looks_citation(paragraphs[i + 1]["text"])
         boundary = short and (p["heading"] or (bold and next_is_cite))

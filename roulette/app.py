@@ -81,6 +81,13 @@ class AnswerResearch(BaseModel):
     sources: list[EvidenceSource] = Field(min_length=1, max_length=6)
 
 
+class ResearchDraft(BaseModel):
+    query: str = Field(default="", max_length=300)
+    brief: str = Field(default="", max_length=12000)
+    title: str = Field(default="", max_length=300)
+    sources: list[EvidenceSource] = Field(default_factory=list, max_length=6)
+
+
 class OriginalSources(BaseModel):
     paths: list[str] = Field(min_length=1, max_length=6)
 
@@ -228,6 +235,16 @@ def create_app(home=None, upstream=None):
     @app.get("/api/openev/search")
     def search_openev(q: str = Query(min_length=1, max_length=300), year: str = "all"):
         return openev_files.search(q.strip(), year)
+
+    @app.get("/api/research-draft")
+    def research_draft():
+        return json.loads(store.get_setting("research_draft", "{}"))
+
+    @app.put("/api/research-draft")
+    def save_research_draft(body: ResearchDraft):
+        data = body.model_dump()
+        store.set_setting("research_draft", json.dumps(data, ensure_ascii=False))
+        return data
 
     @app.get("/api/openev/original")
     def download_openev(path: str = Query(min_length=1, max_length=2000)):

@@ -283,7 +283,40 @@ async function preview(id, q = "") {
     if (s.page === "library") await library();
   });
 }
-function renderSelectedFiles() {
+let sourceDraftTimer;
+function saveSourceDraft() {
+  clearTimeout(sourceDraftTimer);
+  sourceDraftTimer = setTimeout(() => {
+    api("research-draft", {
+      method: "PUT",
+      body: JSON.stringify({
+        query: s.evidenceQuery,
+        brief: $("answer-brief").value,
+        title: $("answer-title").value,
+        sources: [...s.selectedFiles.values()],
+      }),
+    }).catch(() =>
+      toast(
+        "Could not save your source selection. Keep this tab open and try again.",
+        true,
+      ),
+    );
+  }, 300);
+}
+async function restoreSourceDraft() {
+  const draft = await api("research-draft");
+  if (!draft.sources || s.selectedFiles.size || $("answer-brief").value) return;
+  for (const source of draft.sources.slice(0, 6)) {
+    if (source.download_path?.startsWith("openev/"))
+      s.selectedFiles.set(source.download_path, source);
+  }
+  s.evidenceQuery = draft.query || "";
+  $("answer-brief").value = draft.brief || "";
+  $("answer-title").value = draft.title || "";
+  if (!$("search-query").value) $("search-query").value = s.evidenceQuery;
+  renderSelectedFiles(false);
+}
+function renderSelectedFiles(persist = true) {
   const sources = [...s.selectedFiles.values()];
   $("answer-prep").hidden = sources.length === 0;
   $("selected-file-count").textContent =
@@ -300,6 +333,7 @@ function renderSelectedFiles() {
       (input) =>
         (input.checked = s.selectedFiles.has(input.dataset.fileSelection)),
     );
+  if (persist) saveSourceDraft();
 }
 
 async function searchEvidenceFiles(query, version) {
@@ -734,6 +768,8 @@ bind("clear-selected", "click", () => {
   s.selectedFiles.clear();
   renderSelectedFiles();
 });
+bind("answer-brief", "input", saveSourceDraft);
+bind("answer-title", "input", saveSourceDraft);
 bind("download-selected", "click", async () => {
   if (!s.selectedFiles.size) throw Error("Select source files first.");
   $("answer-progress").innerHTML =
@@ -808,15 +844,32 @@ bind("prepare-answer", "click", async () => {
       await renderPacket();
       await saved();
       await status();
+      const warnings = [
+        ...job.errors.map((e) => e.file + ": " + e.message),
+        ...job.sources
+          .filter((source) => source.status === "unsupported")
+          .map(
+            (source) =>
+              source.title +
+              ": " +
+              source.message +
+              " It was not included in this packet; use Download uncut files to attach the original separately.",
+          ),
+      ];
       $("answer-progress").innerHTML =
         `<div class="notice success">Prepared ${job.parsed_files + job.cached_files} full sources and matching excerpts.${job.failed_files || job.unsupported_files ? " Some sources need review; see the warnings below." : ""}</div>` +
-        (job.errors.length
-          ? `<p class="quiet">${job.errors.map((e) => esc(e.file + ": " + e.message)).join("<br>")}</p>`
+        (warnings.length
+          ? `<p class="quiet">${warnings.map(esc).join("<br>")}</p>`
           : "");
       if (s.status.google.connected) $("google-publish").click();
       else
         $("publish-result").innerHTML =
           '<div class="notice">The answer brief and full sources are ready. Use Create Google Docs after connecting Drive, or Download files and attach the handoff and sources to ChatGPT.</div><button data-go="settings">Connect Google Drive</button>';
+      if (warnings.length)
+        $("publish-result").insertAdjacentHTML(
+          "beforeend",
+          `<div class="notice error">${warnings.map(esc).join("<br>")}</div>`,
+        );
     } catch (err) {
       $("answer-progress").innerHTML =
         `<div class="notice error">${esc(err.message)}</div>`;
@@ -1113,4 +1166,6 @@ for (let year = new Date().getFullYear(); year >= 2013; year--) {
   $("openev-year").append(option);
 }
 showPacket();
-Promise.all([status(), navigate()]).catch((e) => toast(e.message, true));
+Promise.all([status(), navigate(), restoreSourceDraft()]).catch((e) =>
+  toast(e.message, true),
+);

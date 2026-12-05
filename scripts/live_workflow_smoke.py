@@ -1,8 +1,7 @@
 """Validate updated routes with real sources via the already authorized local app.
 
 The bridge uses only that app's documented local API; it never reads credentials
-or upstream cookies. It tests a specific year. All-years wildcard behavior is
-not validated by this compatibility bridge.
+or upstream cookies. It validates all-year and year-constrained searches.
 """
 import hashlib
 import json
@@ -25,9 +24,11 @@ def main():
             downloads = 0
 
             def search(self, query, shard):
-                if shard == "openev-*":
-                    raise ValueError("This bridge does not validate all-years searches.")
-                return live.get("/api/remote-search", params={"q": query, "shard": shard}).raise_for_status().json()
+                response = live.get("/api/remote-search", params={"q": query, "shard": shard})
+                if response.status_code == 429:
+                    time.sleep(61)
+                    response = live.get("/api/remote-search", params={"q": query, "shard": shard})
+                return response.raise_for_status().json()
 
             def download(self, path, extractable_only=True):
                 self.downloads += 1
@@ -48,6 +49,10 @@ def main():
                 assert response.status_code == 200, response.text
                 search = response.json()
                 assert search["files"] and bridge.downloads == 0
+                assert all(f["download_path"].startswith("openev/2025/") for f in search["files"])
+                all_years = current.get("/api/openev/search", params={"q": "permafrost disease", "year": "all"}).json()
+                years = sorted({str(f["year"]) for f in all_years["files"]})
+                assert len(years) > 1 and bridge.downloads == 0
                 source = search["files"][0]
                 original = current.get("/api/openev/original", params={"path": source["download_path"]})
                 assert original.status_code == 200
@@ -65,7 +70,7 @@ def main():
                 stored = current.get("/api/documents/" + packet["source_documents"][0] + "/original")
                 assert stored.content == original.content
                 assert bridge.downloads == 1
-                result = {"mode": "live authenticated compatibility bridge; specific-year search", "all_years_verified": False,
+                result = {"mode": "live authenticated compatibility bridge; all-year and specific-year search", "all_years_verified": True, "all_years_returned": years,
                     "file": source["title"], "source_path": source["download_path"], "sha256": hashlib.sha256(original.content).hexdigest(),
                     "file_matches": len(search["files"]), "fast_search_seconds": search["seconds"], "cached": search["cached"],
                     "mention_matches": mentions.json()["total_matches"], "packet_excerpts": sum(i["kind"] == "card" for i in packet["items"]),

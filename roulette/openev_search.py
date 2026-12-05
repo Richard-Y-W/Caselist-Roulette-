@@ -85,10 +85,13 @@ class OpenEvidenceSearch:
         with self.lock:
             j = copy.deepcopy(self.jobs[job_id])
         try:
-            shard = "openev-*" if j["year"] == "all" else "openev-" + j["year"]
-            response = {"results": j["selected_sources"], "cached": True} if j["selected_sources"] else self._retry(job_id, lambda: self.upstream.search(j["query"], shard))
+            shard = "openev" if j["year"] == "all" else "openev-" + j["year"]
+            provider_query = j["query"] if j["year"] == "all" else f"({j['query']}) AND year:{j['year']}"
+            response = {"results": j["selected_sources"], "cached": True} if j["selected_sources"] else self._retry(job_id, lambda: self.upstream.search(provider_query, shard))
             # Do not mix caselist matches into an Open Evidence-only search.
             sources = [r for r in response["results"] if str(r.get("download_path", "")).startswith("openev/")]
+            if not j["selected_sources"] and j["year"] != "all":
+                sources = [r for r in sources if r["download_path"].startswith(f"openev/{j['year']}/")]
             self._update(job_id, matched_files=len(sources), search_cached=response.get("cached", False),
                          result_cap_reached=len(response["results"]) >= 100,
                          phase="Downloading source documents")
@@ -153,21 +156,32 @@ class OpenEvidenceSearch:
             if j["selected_sources"] and doc_ids:
                 items = [{"kind": "heading", "text": "Research material for answering the argument"},
                          {"kind": "analysis", "text": "Selected Open Evidence sources are provided uncut alongside these matching excerpts. Determine which evidence answers the claim, supports it, or needs more context before drafting blocks."}]
+                with self.lock:
+                    current = self.jobs[job_id]
+                    exclusions = [source["title"] + ": " + source["message"] for source in current["sources"] if source["status"] == "unsupported"]
+                    exclusions += [error["file"] + ": " + error["message"] for error in current["errors"]]
+                if exclusions:
+                    items.append({"kind": "analysis", "text": "Source coverage: these selected files were NOT included in this packet or its full-source documents. Download their originals separately if needed.\n" + "\n".join(exclusions)})
                 found = self.store.search(j["query"], document_ids=doc_ids, exclude_document_ids=j["exclude_ids"], limit=100)
-                counts = {}
+                counts, seen_excerpts, duplicate_excerpts = {}, set(), 0
                 for card in found["cards"]:
                     doc_id = card["document_id"]
                     if counts.get(doc_id, 0) >= 4:
                         continue
+                    fingerprint = hashlib.sha256(" ".join(card["text"].split()).encode()).hexdigest()
+                    if fingerprint in seen_excerpts:
+                        duplicate_excerpts += 1
+                        continue
                     indices = relevant_paragraphs(card["paragraphs"], j["query"])
                     if not indices:
                         continue
+                    seen_excerpts.add(fingerprint)
                     items.append({"kind": "card", "card_id": card["id"], "paragraph_indices": indices})
                     counts[doc_id] = counts.get(doc_id, 0) + 1
                 packet = self.store.save_block({"id": uid(), "title": j["packet_title"] or "Answers — " + j["query"][:160],
                     "target": j["brief"] or "Research answers to: " + j["query"], "items": items,
                     "source_documents": doc_ids})
-                self._update(job_id, packet_id=packet["id"])
+                self._update(job_id, packet_id=packet["id"], duplicate_excerpts_skipped=duplicate_excerpts)
             elif j["selected_sources"]:
                 self._update(job_id, status="failed", phase="Selected files could not be extracted. Download the uncut sources and attach them to ChatGPT.")
                 return

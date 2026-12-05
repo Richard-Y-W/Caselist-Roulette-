@@ -28,7 +28,7 @@ def main():
         store = Store(c.get("/api/status").raise_for_status().json()["data_dir"])
         doc = next((d for d in store.documents() if d["name"] == source["source_path"].split("/")[-1] and d["source_url"] == source["source_url"]), None)
         if not doc:
-            result = c.post("/api/remote-import", json={"path": source["source_path"], "source_url": source["source_url"]}).raise_for_status().json()
+            result = c.post("/api/remote-import", json={"path": source["source_path"], "source_url": source["source_url"]}, timeout=300).raise_for_status().json()
             doc = store.document(result["id"])
         record = {**source, "case": args.case, "reference_opened_at": now(), "retrieval_sha256_before_opening": digest,
                   "sha256": doc["hash"], "local_original": str(store.home / "originals" / doc["filename"])}
