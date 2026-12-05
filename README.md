@@ -11,6 +11,16 @@ The teammate asks ChatGPT to read those documents and draft the blocks. The app 
 
 ## Start the app
 
+**Packaged downloads — no GitHub login or Python installation required:**
+
+- [Windows download](https://github.com/Richard-Y-W/Caselist-Roulette-/releases/latest/download/CaselistRoulette-Windows.zip)
+- [Mac download (Apple silicon)](https://github.com/Richard-Y-W/Caselist-Roulette-/releases/latest/download/CaselistRoulette-macOS-arm64.tar.gz)
+- [Linux download (x86_64)](https://github.com/Richard-Y-W/Caselist-Roulette-/releases/latest/download/CaselistRoulette-Linux-x86_64.tar.gz)
+
+Extract the download and follow `START-HERE.txt`. These links point to public **Releases**, not Actions artifacts. Actions artifacts require a GitHub login and are intended for build verification.
+
+**Run from source instead:**
+
 **Windows:** install [Python 3.13+](https://www.python.org/downloads/), download this repo as a ZIP and extract it, then double-click **Start Windows.bat**. First launch installs dependencies and opens your browser. Keep its terminal window open while using the app; close it to stop.
 
 **macOS / Linux:** install Python 3.13+, open Terminal in the extracted repo folder, and run:
@@ -69,7 +79,7 @@ python scripts/browser_smoke.py
 python scripts/build_app.py
 ```
 
-The build creates a standalone executable in `dist/` for the current operating system. GitHub Actions tests the app and builds Windows, macOS, and Linux downloads as workflow artifacts. These are unsigned builds; normal OS trust prompts may apply. Source launchers remain available. Google Cloud OAuth registration and personal account authorization cannot be bundled into a build.
+The build creates a standalone executable and a distributable archive in `dist/` for the current operating system. GitHub Actions tests every push. Pushing a version tag (such as `v1.0.0`) builds Windows, Apple silicon macOS, and Linux downloads and publishes them as public GitHub Release assets after the checks pass. Manual workflow runs build verification artifacts only. These are unsigned builds; normal OS trust prompts may apply. Source launchers remain available. Google Cloud OAuth registration and personal account authorization cannot be bundled into a build.
 
 Tests cover extraction, searching, plain exports, prompt generation, folder scanning, local request protection, upstream API behavior, and mocked Google OAuth / uploads. Browser checks exercise import, source preview, packet edits, downloads, and mobile layout. Authenticated live OpenCaselist search/download and native Google Docs creation require real accounts; the automated suite uses fixtures/mocks for those operations.
 
