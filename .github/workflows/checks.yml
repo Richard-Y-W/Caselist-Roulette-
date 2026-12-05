@@ -23,6 +23,7 @@ jobs:
           name: browser-check
           path: test-results/
   package:
+    timeout-minutes: 15
     needs: test
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     strategy:
@@ -46,6 +47,7 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
   mac-candidate:
+    timeout-minutes: 10
     needs: test
     if: github.ref == 'refs/heads/fix/macos-app-bundle'
     runs-on: macos-latest

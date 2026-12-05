@@ -14,12 +14,12 @@ The teammate asks ChatGPT to read those documents and draft the blocks. The app 
 **Packaged downloads — no GitHub login or Python installation required:**
 
 - [Windows download](https://github.com/Richard-Y-W/Caselist-Roulette-/releases/latest/download/CaselistRoulette-Windows.zip)
-- Mac replacement candidate: `.app` bundle in `CaselistRoulette-macOS-arm64.zip`. The current public v1.0.0 download is the older raw executable; the replacement is being validated on this branch.
+- [Mac download (Apple silicon)](https://github.com/Richard-Y-W/Caselist-Roulette-/releases/latest/download/CaselistRoulette-macOS-arm64.zip)
 - [Linux download (x86_64)](https://github.com/Richard-Y-W/Caselist-Roulette-/releases/latest/download/CaselistRoulette-Linux-x86_64.tar.gz)
 
 Extract the download and follow `START-HERE.txt`. These links point to public **Releases**, not Actions artifacts. Actions artifacts require a GitHub login and are intended for build verification.
 
-The replacement Mac package uses a normal `.app` bundle. Extract the ZIP, move `CaselistRoulette.app` into Applications if desired, and double-click it. It opens the local interface in your browser; use the Dock's Quit command to stop it. Startup output is retained at `~/Library/Application Support/CaselistRoulette/logs/launcher.log`. The bundle is ad-hoc signed, not Developer ID signed or Apple-notarized. A successful CI launch does not establish that Gatekeeper will approve a browser-downloaded copy on every Mac.
+The Mac package uses a normal `.app` bundle. Extract the ZIP, open the extracted folder, and double-click `CaselistRoulette.app`. You can move it into Applications first if desired. It opens the local interface in your browser and provides an **Open research desk / Quit** window. Startup output is retained at `~/Library/Application Support/CaselistRoulette/logs/launcher.log`. The bundle is ad-hoc signed, not Developer ID signed or Apple-notarized. macOS may require approval on first launch; a successful CI launch does not establish Gatekeeper approval of a browser-downloaded copy on every Mac.
 
 **Run from source instead:**
 

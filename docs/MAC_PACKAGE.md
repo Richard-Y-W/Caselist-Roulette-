@@ -1,4 +1,4 @@
-# Mac replacement candidate
+# Mac application package
 
 The previous v1.0.0 download was a raw one-file executable. A user's Mac terminated it with `zsh: killed`; the exact cause was not established from the available screenshots. A successful build was insufficient validation.
 
@@ -16,6 +16,6 @@ Ad-hoc signing is not an Apple Developer ID signature or notarization. The candi
 
 ## Distribution
 
-This branch builds a verification artifact only. It does not create a release tag or alter the current public release. After the candidate checks pass, a replacement release can be prepared from the reviewed change.
+The replacement is distributed starting with v1.0.1 as `CaselistRoulette-macOS-arm64.zip`. A release tag builds the package, tests its extracted application on the Mac runner, and publishes it only after the checks pass. Development branch builds remain verification artifacts.
 
 References: [PyInstaller Mac bundles](https://pyinstaller.org/en/stable/usage.html#building-macos-app-bundles), [PyInstaller signing](https://pyinstaller.org/en/stable/feature-notes.html#macos-binary-code-signing), [Apple app security guidance](https://support.apple.com/en-us/102445).
